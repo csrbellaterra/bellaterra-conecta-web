@@ -48,7 +48,17 @@ Las cifras y textos de aportación PLASTY (por puerta, por noche, por jornada, e
 - Mantener el stack actual: Next.js, Sanity, formularios y Airtable.
 - El scroll cinematográfico (controlado por scroll) es para la introducción de las páginas de experiencia, no para la Home. Su base es el prototipo aislado `/experimento-scroll`; se integrará como un único componente reutilizable configurado desde los datos de cada puerta (Sanity), no como cuatro soluciones distintas.
 
-## Estructura V2 (decisión definitiva, 31/10/2026)
+## Estructura V3 — reestructuración comercial (14/11/2026)
+
+Sustituye a la V2 en navegación y Home. Objetivo principal de la web: conseguir **visitas presenciales a la finca** (descubrir → entender → precios orientativos → solicitar propuesta o visita → visita → cierre presencial).
+
+- Dos experiencias comerciales: **Jornadas profesionales** (`/empresas`) y **Eventos y celebraciones** (`/eventos`). Estancias, Comunidad y Reservar pista salen de la navegación y de los portales, pero no se borran páginas, código ni datos de Sanity/Airtable.
+- Menú: logo · Jornadas profesionales · Eventos y celebraciones · Impacto PLASTY · Galería · CTA «Visitar la finca» (`/visitar`, conserva el contexto de la experiencia). Nuestra historia y Contacto, en el pie.
+- Home: hero con el vídeo de siempre → dos portales → bloque Impacto PLASTY reutilizable → «Solicitar una visita» (elige experiencia y lleva al formulario real con `ctaSource=visita`) → footer.
+- No inventar USP, servicios de upselling, tarifas, cifras PLASTY ni testimonios; los precios se gestionarán desde Sanity cuando existan. No mostrar fechas de visita como confirmadas.
+- Fases: 1) Home y navegación (hecha); 2) contenido comercial de `/empresas` y `/eventos` con presupuesto/visita; 3) página Impacto PLASTY.
+
+## Estructura V2 (31/10/2026; navegación y Home sustituidas por la V3)
 
 - Cuatro experiencias principales: **Empresas, Eventos, Estancias y Comunidad**. Titular de marca: "Una finca. Cuatro formas de vivirla."
 - **Pickleball deja de ser puerta**: no aparece en el selector, en los portales de la Home ni en el desplegable Experiencias. No borrar `app/pickleball`, sus componentes ni sus documentos de Sanity.

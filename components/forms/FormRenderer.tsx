@@ -356,7 +356,7 @@ export default function FormRenderer({
 
   const ctaContextText =
     ctaSource === "visita"
-      ? "Ven a conocer Bellaterra Conecta."
+      ? "Solicitud de visita · Te propondremos un momento para enseñarte la finca."
       : ctaSource === "contacto-general"
         ? "Cuéntanos en qué podemos ayudarte."
         : undefined;

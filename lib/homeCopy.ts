@@ -136,3 +136,49 @@ export function v2Copy(value: string | null | undefined, fallback: string): stri
   if (!text || /\bcinco\b/i.test(text) || LEGACY_V1_VALUES.has(text)) return fallback;
   return text;
 }
+
+/* ============================================
+   HOME V3 — DOS EXPERIENCIAS COMERCIALES (14/11/2026)
+   Objetivo: presupuestos orientativos y visitas presenciales a la finca.
+   ============================================ */
+
+export const HOME_V3_COPY = {
+  portalsHeading: "Dos maneras de vivir la finca",
+  portalsIntroduction: "Trabajar en equipo o celebrar con los tuyos: el mismo lugar, preparado para cada ocasión.",
+  plastyHeading: "Cada encuentro deja huella, también fuera de la finca.",
+  plastyBody:
+    "Con PLASTY, cada jornada y cada celebración genera una aportación que ayuda a financiar la recuperación y el reciclaje de plástico.",
+  plastyCtaLabel: "Conoce Impacto PLASTY",
+  visitHeading: "Hay lugares que se entienden mejor cuando los visitas",
+  visitBody:
+    "Cuéntanos qué te gustaría organizar y te propondremos un momento para enseñarte la finca. La visita se confirma siempre con nosotros directamente.",
+  visitCtaLabel: "Solicitar una visita",
+  seoDescription:
+    "Finca en Bellaterra, Barcelona, para jornadas profesionales de empresa y para eventos y celebraciones. Ven a conocerla.",
+};
+
+/** Las dos experiencias comerciales de la V3 (páginas /empresas y /eventos). */
+export const HOME_V3_PORTALS = [
+  {
+    id: "empresas",
+    url: "/empresas",
+    title: "Jornadas profesionales",
+    statement: "Un lugar para trabajar, reunirse y compartir tiempo en equipo.",
+    detail: "Reuniones, formaciones, workshops y jornadas de equipo.",
+    ctaLabel: "Descubrir jornadas",
+    // IMG_5474 · autorizada (SELECCION FOTOS PUERTAS, 02/11/2026)
+    image: { url: "/images/experiencias/empresas/aire-libre-desktop.jpg", alt: "Equipo reunido al aire libre junto a las pistas, con pinos y vistas al valle", width: 2400, height: 1800 },
+    focus: "50% 70%",
+  },
+  {
+    id: "eventos",
+    url: "/eventos",
+    title: "Eventos y celebraciones",
+    statement: "Un lugar para celebrar y reunir a los tuyos.",
+    detail: "Cumpleaños, aniversarios, comidas familiares, bodas y celebraciones de empresa.",
+    ctaLabel: "Descubrir eventos",
+    // IMG_4713 · autorizada (SELECCION FOTOS PUERTAS, 02/11/2026)
+    image: { url: "/images/experiencias/eventos/noche-desktop.jpg", alt: "Celebración al atardecer junto a la piscina, con guirnaldas de luces entre los pinos", width: 2400, height: 1800 },
+    focus: "55% 70%",
+  },
+] as const;

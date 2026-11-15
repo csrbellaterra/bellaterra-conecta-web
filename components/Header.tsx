@@ -12,8 +12,8 @@ import HeaderChrome from "@/components/HeaderChrome";
  * texto oscuro, siempre visible). El color real lo decide cada
  * page.tsx al montar <Header variant="..." />.
  */
-export default async function Header({ variant = "solid" }: { variant?: "solid" | "transparent" }) {
+export default async function Header({ variant = "solid", mobileSolid = false }: { variant?: "solid" | "transparent"; mobileSolid?: boolean }) {
   const settings = await getSiteSettings();
 
-  return <HeaderChrome variant={variant} logo={settings.logo} siteTitle={settings.siteTitle} />;
+  return <HeaderChrome variant={variant} logo={settings.logo} siteTitle={settings.siteTitle} mobileSolid={mobileSolid} />;
 }

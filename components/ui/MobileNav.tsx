@@ -7,11 +7,8 @@ import { VISIBLE_NAV_LINKS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * Menú móvil (Fase 7A, sección 4): hamburger casi-fullscreen. Único
- * trozo de cliente del Header — el resto (logo, enlaces en
- * escritorio) se sirve como Server Component. "Experiencias" se
- * despliega dentro del propio menú fullscreen en vez de como un
- * submenú flotante (no cabría bien en móvil).
+ * Menú móvil y tablet (hasta xl): hamburger casi-fullscreen con los
+ * enlaces principales V3 y el CTA «Visitar la finca».
  *
  * Requisitos de la fase cumplidos aquí:
  *   - scroll del body bloqueado mientras el menú está abierto;
@@ -24,16 +21,14 @@ import { cn } from "@/lib/utils";
  * `dark`: true cuando el header todavía está transparente sobre el
  * hero (icono blanco); false cuando ya tiene fondo sólido.
  */
-export default function MobileNav({ dark = false }: { dark?: boolean }) {
+export default function MobileNav({ dark = false, darkFromSm = false, visitHref }: { dark?: boolean; darkFromSm?: boolean; visitHref: string }) {
   const [open, setOpen] = useState(false);
-  const [experienciasOpen, setExperienciasOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   function close() {
     setOpen(false);
-    setExperienciasOpen(false);
     triggerRef.current?.focus();
   }
 
@@ -61,7 +56,7 @@ export default function MobileNav({ dark = false }: { dark?: boolean }) {
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         ref={triggerRef}
         type="button"
@@ -73,7 +68,7 @@ export default function MobileNav({ dark = false }: { dark?: boolean }) {
           // fullscreen (z-50) — el botón (que hace de cerrar cuando
           // open=true) debe seguir siendo visible y pulsable siempre.
           "relative z-[60] flex h-10 w-10 flex-col items-center justify-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive",
-          open ? "text-text" : dark ? "text-white" : "text-text"
+          open ? "text-text" : dark ? (darkFromSm ? "text-text sm:text-white" : "text-white") : "text-text"
         )}
       >
         <span
@@ -99,54 +94,23 @@ export default function MobileNav({ dark = false }: { dark?: boolean }) {
           >
             <div className="flex flex-1 flex-col items-center justify-center gap-10 px-6 py-24">
               <nav aria-label="Navegación principal">
-                <ul className="flex flex-col items-center gap-8">
-                  {VISIBLE_NAV_LINKS.map((link) =>
-                    "children" in link && link.children ? (
-                      <li key={link.label} className="flex flex-col items-center gap-6">
-                        <button
-                          type="button"
-                          onClick={() => setExperienciasOpen((v) => !v)}
-                          aria-expanded={experienciasOpen}
-                          className="flex items-center gap-2 font-serif text-3xl text-text transition-colors hover:text-olive sm:text-4xl"
-                        >
-                          {link.label}
-                          <span aria-hidden className={cn("text-base transition-transform", experienciasOpen ? "rotate-180" : "")}>
-                            ▾
-                          </span>
-                        </button>
-                        {experienciasOpen ? (
-                          <ul className="flex flex-col items-center gap-5">
-                            {link.children.map((child, index) => (
-                              <li key={child.url}>
-                                <Link
-                                  href={child.url}
-                                  onClick={close}
-                                  className="flex items-baseline gap-3 font-sans text-lg text-muted transition-colors hover:text-olive-dark"
-                                >
-                                  <span aria-hidden className="font-sans text-xs tracking-[0.15em] text-muted/70">
-                                    {String(index + 1).padStart(2, "0")}
-                                  </span>
-                                  {child.label}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : null}
-                      </li>
-                    ) : (
-                      <li key={link.url}>
-                        <Link
-                          href={link.url}
-                          onClick={close}
-                          className="font-serif text-3xl text-text transition-colors hover:text-olive sm:text-4xl"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    )
-                  )}
+                <ul className="flex flex-col items-center gap-8 text-center">
+                  {VISIBLE_NAV_LINKS.map((link) => (
+                    <li key={link.url}>
+                      <Link
+                        href={link.url}
+                        onClick={close}
+                        className="font-serif text-3xl text-text transition-colors hover:text-olive sm:text-4xl"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </nav>
+              <Link href={visitHref} onClick={close} className="btn-primary">
+                Visitar la finca <span aria-hidden>→</span>
+              </Link>
             </div>
           </motion.div>
         ) : null}

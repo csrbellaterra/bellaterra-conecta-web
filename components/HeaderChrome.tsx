@@ -2,33 +2,38 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import { VISIBLE_NAV_LINKS } from "@/lib/navigation";
+import { VISIBLE_NAV_LINKS, visitHref } from "@/lib/navigation";
 import MobileNav from "@/components/ui/MobileNav";
-import ExperiencesDropdown from "@/components/ui/ExperiencesDropdown";
 import type { SanityImage } from "@/types/content";
 
 /**
- * Parte interactiva del Header (V2/Fase 7A): controla el cambio de
- * fondo al hacer scroll (transparente → crema ligeramente opaco,
- * fino y silencioso, nunca un navbar pesado) y delega el desplegable
- * "Experiencias" en escritorio a ExperiencesDropdown (cierra con
- * Escape, click fuera, y al navegar — ver ese componente). Header.tsx
- * (Server Component) sigue siendo quien resuelve el logo/título desde
- * Sanity — este componente solo se encarga de la interacción.
+ * Parte interactiva del Header: controla el cambio de fondo al hacer
+ * scroll (transparente → crema ligeramente opaco, fino y silencioso, nunca
+ * un navbar pesado). Header.tsx (Server Component) sigue siendo quien
+ * resuelve el logo/título desde Sanity.
+ *
+ * V3: logo al doble de tamaño y CTA «Visitar la finca» (con el contexto de
+ * la experiencia en la que se está). Enlaces completos desde xl (1280 px);
+ * en tablet, CTA visible + menú; en móvil, el CTA va dentro del menú.
  */
 export default function HeaderChrome({
   variant,
   logo,
   siteTitle,
+  mobileSolid = false,
 }: {
   variant: "solid" | "transparent";
   logo?: SanityImage;
   siteTitle: string;
+  /** Home V3: en teléfonos (< 640 px) la cabecera es crema desde el inicio (el hero móvil empieza bajo ella). */
+  mobileSolid?: boolean;
 }) {
   const [scrolled, setScrolled] = useState(false);
+  const visit = visitHref(usePathname());
   const isTransparent = variant === "transparent";
 
   useEffect(() => {
@@ -64,49 +69,54 @@ export default function HeaderChrome({
               "fixed",
               showSolidChrome
                 ? "bg-background/95 text-text shadow-[0_1px_0_0_rgba(32,29,23,0.08)] backdrop-blur-sm"
-                : "bg-transparent text-white shadow-none"
+                : cn("bg-transparent text-white shadow-none", mobileSolid && "max-sm:bg-background/95 max-sm:text-text max-sm:shadow-[0_1px_0_0_rgba(32,29,23,0.08)]")
             )
           : "sticky bg-background text-text shadow-[0_1px_0_0_rgba(32,29,23,0.08)]"
       )}
     >
-      <div className="mx-auto flex w-full max-w-content items-center justify-between px-5 py-4 sm:px-8 sm:py-5 lg:px-12">
-        <Link href="/" className="flex items-center gap-2" aria-label="Bellaterra Conecta — inicio">
+      <div className="mx-auto flex w-full max-w-content items-center justify-between gap-6 px-5 py-3 sm:px-8 lg:px-12">
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Bellaterra Conecta — inicio">
           {logo ? (
             <Image
               src={logo.url}
               alt={logo.alt || siteTitle}
               width={400}
               height={289}
-              className={cn("h-7 w-auto sm:h-8 transition-[filter] duration-300", !showSolidChrome ? "brightness-0 invert" : "")}
+              className={cn("h-12 w-auto transition-[filter] duration-300 sm:h-14 xl:h-16", !showSolidChrome ? (mobileSolid ? "sm:brightness-0 sm:invert" : "brightness-0 invert") : "")}
               priority
             />
           ) : null}
-          <span className={cn("whitespace-nowrap font-serif text-base tracking-wide sm:text-lg", !showSolidChrome && "[text-shadow:0_1px_12px_rgba(20,19,15,0.5)]")}>{siteTitle}</span>
+          <span className={cn("whitespace-nowrap font-serif text-base tracking-wide sm:text-lg xl:text-xl", !showSolidChrome && (mobileSolid ? "sm:[text-shadow:0_1px_12px_rgba(20,19,15,0.5)]" : "[text-shadow:0_1px_12px_rgba(20,19,15,0.5)]"))}>{siteTitle}</span>
         </Link>
 
-        <nav aria-label="Navegación principal" className="hidden lg:block">
-          <ul className="flex items-center gap-5 xl:gap-9">
-            {VISIBLE_NAV_LINKS.map((link) =>
-              "children" in link && link.children ? (
-                <ExperiencesDropdown key={link.label} label={link.label} items={link.children} showSolidChrome={showSolidChrome} />
-              ) : (
+        <div className="flex items-center gap-4 xl:gap-8">
+          <nav aria-label="Navegación principal" className="hidden xl:block">
+            <ul className="flex items-center gap-7">
+              {VISIBLE_NAV_LINKS.map((link) => (
                 <li key={link.url}>
                   <Link
                     href={link.url}
                     className={cn(
-                      "whitespace-nowrap font-sans text-[13px] uppercase tracking-[0.08em] transition-colors xl:tracking-[0.12em]",
+                      "whitespace-nowrap font-sans text-[12.5px] uppercase tracking-[0.1em] transition-colors",
                       showSolidChrome ? "text-muted hover:text-text" : "text-white/90 hover:text-white [text-shadow:0_1px_12px_rgba(20,19,15,0.5)]"
                     )}
                   >
                     {link.label}
                   </Link>
                 </li>
-              )
-            )}
-          </ul>
-        </nav>
+              ))}
+            </ul>
+          </nav>
 
-        <MobileNav dark={!showSolidChrome} />
+          <Link
+            href={visit}
+            className="hidden whitespace-nowrap rounded-pill bg-olive px-5 py-2.5 font-sans text-[13px] font-medium tracking-wide text-white transition-colors hover:bg-olive-dark sm:inline-flex"
+          >
+            Visitar la finca
+          </Link>
+
+          <MobileNav dark={!showSolidChrome} darkFromSm={mobileSolid} visitHref={visit} />
+        </div>
       </div>
     </header>
   );

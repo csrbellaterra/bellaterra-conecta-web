@@ -135,7 +135,10 @@ export default function HeroBackgroundVideo({ sources }: { sources: HeroVideoSou
         // - Pantallas más anchas que 9:16 (tablets en vertical): llena el ancho y solo recorta
         //   bandas, con la ventana justo debajo de la navegación (88 px).
         contain
-          ? "bg-ink object-contain [object-position:50%_clamp(-21.5vw,calc(100svh-117.5vw-400px),0px)] [@media(min-aspect-ratio:9/16)]:object-cover [@media(min-aspect-ratio:9/16)]:[object-position:50%_max(calc(100svh-177.8vw),calc(88px-37.5vw))]"
+          ? // Teléfonos: el vídeo 9:16 conserva su tamaño natural (100vw × 177.78vw) y se
+            // desplaza 42.5vw hacia arriba dentro de la ventana 4:3 del hero; así solo
+            // quedan fuera las bandas vacías, sin ampliar ni recortar la escena.
+            "bg-ink object-contain [object-position:50%_clamp(-21.5vw,calc(100svh-117.5vw-400px),0px)] [@media(min-aspect-ratio:9/16)]:object-cover [@media(min-aspect-ratio:9/16)]:[object-position:50%_max(calc(100svh-177.8vw),calc(88px-37.5vw))] max-sm:inset-auto max-sm:left-0 max-sm:top-[-42.5vw] max-sm:h-[177.78vw] max-sm:!object-cover max-sm:![object-position:50%_50%]"
           : "object-cover",
         visible ? "opacity-100" : "opacity-0"
       )}
