@@ -56,7 +56,7 @@ export const siteSettings: SiteSettings = {
     { label: "La finca", url: "/la-finca" },
   ],
   address: "Bellaterra, Cerdanyola del Vallès · Barcelona",
-  email: "hola@bellaterraconecta.com",
+  email: "csrbellaterra@gmail.com",
   phone: "",
   instagramUrl: "https://instagram.com/bellaterraconecta",
   linkedinUrl: "",

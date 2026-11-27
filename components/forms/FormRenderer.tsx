@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { cn } from "@/lib/utils";
 import { trackFormEvent } from "@/lib/analytics";
+import { LEGAL_OWNER } from "@/lib/legal";
 import type { Event, FormDoc, FormQuestion } from "@/types/content";
 
 /**
@@ -315,7 +316,7 @@ export default function FormRenderer({
     setFamilyDayError(null);
 
     if (!privacyAccepted) {
-      setSubmitError("Debes aceptar la Política de Privacidad para continuar.");
+      setSubmitError("Confirma que has leído la Política de privacidad para continuar.");
       return;
     }
 
@@ -394,7 +395,7 @@ export default function FormRenderer({
       // se borran las respuestas ya introducidas.
       if (analytics) trackFormEvent("form_submit_error", { ...analytics, reason: errorReason });
       setStatus("error");
-      setSubmitError("No hemos podido enviar tu solicitud. Tus respuestas siguen aquí: inténtalo de nuevo en unos segundos o escríbenos a hola@bellaterraconecta.com.");
+      setSubmitError(`No hemos podido enviar tu solicitud. Tus respuestas siguen aquí: inténtalo de nuevo en unos segundos o escríbenos a ${LEGAL_OWNER.email}.`);
     }
   }
 
@@ -493,9 +494,9 @@ export default function FormRenderer({
                 className="mt-0.5 h-4 w-4 shrink-0"
               />
               <span>
-                He leído y acepto la{" "}
+                He leído la{" "}
                 <a href="/legal/privacidad" className="underline underline-offset-2">
-                  Política de Privacidad
+                  Política de privacidad
                 </a>
                 .
               </span>
@@ -507,8 +508,17 @@ export default function FormRenderer({
                 onChange={(e) => setMarketingAccepted(e.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0"
               />
-              <span>Quiero recibir novedades de Bellaterra Conecta (opcional).</span>
+              <span>Acepto recibir novedades comerciales de Bellaterra Conecta por correo electrónico (opcional).</span>
             </label>
+            <p className="text-xs leading-relaxed text-muted">
+              Responsable: {LEGAL_OWNER.name}. Finalidad: atender tu solicitud, preparar propuestas y concertar visitas; las novedades
+              comerciales, solo si las aceptas. Derechos: acceso, rectificación, supresión y demás derechos en {LEGAL_OWNER.email}. Más
+              información en la{" "}
+              <a href="/legal/privacidad" className="underline underline-offset-2">
+                Política de privacidad
+              </a>
+              .
+            </p>
           </div>
         )}
 

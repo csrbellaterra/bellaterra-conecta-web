@@ -60,7 +60,7 @@ const submitSchema = z.object({
   answers: z.array(answerSchema).min(1),
   tracking: trackingSchema.optional().default({}),
   privacyAccepted: z.literal(true, {
-    errorMap: () => ({ message: "Debes aceptar la Política de Privacidad." }),
+    errorMap: () => ({ message: "Confirma que has leído la Política de privacidad." }),
   }),
   marketingAccepted: z.boolean().optional().default(false),
   // Campo honeypot: un campo invisible para personas, atractivo para
