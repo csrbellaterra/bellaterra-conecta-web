@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { cn } from "@/lib/utils";
+import { trackFormEvent } from "@/lib/analytics";
 import type { Event, FormDoc, FormQuestion } from "@/types/content";
 
 /**
@@ -134,8 +136,14 @@ export default function FormRenderer({
   ctaSource,
   familyDayPreselected,
   familyDayUpcoming,
+  successHref,
+  analytics,
 }: {
   form: FormDoc;
+  /** Contexto de medición (formularios comerciales): experiencia e intención, sin datos personales. */
+  analytics?: { experience: string; intent: string };
+  /** Si se indica, tras guardar la solicitud se navega a esta página de confirmación (formularios comerciales V3). */
+  successHref?: string;
   pageSource?: string;
   /** Origen del CTA que trajo al usuario aquí (ej. "visita", "contacto-general"), resuelto server-side desde ?ctaSource= — ver app/solicitud/[slug]/page.tsx. */
   ctaSource?: string;
@@ -202,10 +210,30 @@ export default function FormRenderer({
   const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const router = useRouter();
+  // Un identificador por formulario: si el usuario reintenta tras un error de red, no se duplica la fila.
+  const [submissionId] = useState(() => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : undefined));
+  const openedAt = useRef<number>(Date.now());
+  const started = useRef(false);
+  const topRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+
+  // Al cambiar de paso, el formulario vuelve a su inicio (en móvil, con el teclado cerrado, la pregunta queda visible).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [stepIndex]);
 
   const currentQuestions = steps[stepIndex].filter((q) => isVisible(q, answers, ctaSource));
 
   function setAnswer(id: string, value: AnswerValue) {
+    if (!started.current) {
+      started.current = true;
+      if (analytics) trackFormEvent("form_start", analytics);
+    }
     setAnswers((prev) => ({ ...prev, [id]: value }));
     setErrors((prev) => {
       if (!prev[id]) return prev;
@@ -266,6 +294,7 @@ export default function FormRenderer({
 
   function handleNext() {
     if (!validateQuestions(currentQuestions)) return;
+    if (analytics) trackFormEvent("form_step", { ...analytics, step: stepIndex + 1, toStep: stepIndex + 2 });
     setStepIndex((i) => Math.min(i + 1, steps.length - 1));
   }
 
@@ -328,6 +357,7 @@ export default function FormRenderer({
       }
     }
 
+    let errorReason = "network";
     try {
       const res = await fetch("/api/forms/submit", {
         method: "POST",
@@ -341,21 +371,30 @@ export default function FormRenderer({
           privacyAccepted,
           marketingAccepted,
           website: honeypot,
+          submissionId,
+          elapsedMs: Date.now() - openedAt.current,
         }),
       });
 
       const body = await res.json().catch(() => ({ ok: false }));
       if (!res.ok || !body.ok) {
+        errorReason = `http_${res.status}`;
         throw new Error(body.error || "No se ha podido enviar el formulario.");
       }
+      if (analytics) trackFormEvent("form_submit_success", analytics);
 
+      if (successHref) {
+        router.push(successHref);
+        return;
+      }
       setStatus("success");
     } catch {
       // Copy fijo y genérico en el estado de error (ver spec Fase 6):
       // no repetimos el mensaje crudo del servidor al usuario, y nunca
       // se borran las respuestas ya introducidas.
+      if (analytics) trackFormEvent("form_submit_error", { ...analytics, reason: errorReason });
       setStatus("error");
-      setSubmitError("No hemos podido enviar tu solicitud. Inténtalo de nuevo o escríbenos a hola@bellaterraconecta.com.");
+      setSubmitError("No hemos podido enviar tu solicitud. Tus respuestas siguen aquí: inténtalo de nuevo en unos segundos o escríbenos a hola@bellaterraconecta.com.");
     }
   }
 
@@ -391,8 +430,8 @@ export default function FormRenderer({
           : undefined;
 
   return (
-    <div>
-      {ctaContextText && <p className="mb-6 font-sans text-sm uppercase tracking-[0.15em] text-olive">{ctaContextText}</p>}
+    <div ref={topRef} className="scroll-mt-6">
+      {ctaContextText && !successHref && <p className="mb-6 font-sans text-sm uppercase tracking-[0.15em] text-olive">{ctaContextText}</p>}
 
       {isFamilyDayForm && (
         <FamilyDayContext
@@ -431,7 +470,7 @@ export default function FormRenderer({
           </div>
         )}
 
-        <div className="space-y-6">
+        <div className="grid gap-6 sm:grid-cols-2">
           {currentQuestions.map((question) => (
             <QuestionField
               key={question.id}
@@ -609,7 +648,7 @@ function QuestionField({
   );
 
   return (
-    <div className={question.width === "half" ? "sm:w-1/2" : "w-full"}>
+    <div className={question.width === "half" ? "min-w-0" : "min-w-0 sm:col-span-2"}>
       <label htmlFor={fieldId} className="mb-2 block text-sm font-medium text-ink">
         {question.label}
         {question.required && <span aria-hidden="true"> *</span>}
@@ -680,6 +719,35 @@ function QuestionField({
         );
 
       case "shortText":
+        if (question.unknownLabel) {
+          const unknown = value === question.unknownLabel;
+          return (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <input
+                id={fieldId}
+                type="text"
+                required={question.required}
+                aria-invalid={!!error}
+                aria-describedby={describedBy}
+                placeholder={question.placeholder}
+                className={cn(baseInputClass, "sm:flex-1", unknown && "opacity-50")}
+                value={unknown ? "" : ((value as string) ?? "")}
+                onChange={(e) => onChange(e.target.value)}
+              />
+              <button
+                type="button"
+                aria-pressed={unknown}
+                onClick={() => onChange(unknown ? "" : question.unknownLabel)}
+                className={cn(
+                  "w-fit shrink-0 rounded-pill border px-5 py-2.5 text-sm transition-colors",
+                  unknown ? "border-ink bg-ink text-background" : "border-border text-text hover:border-ink"
+                )}
+              >
+                {question.unknownLabel}
+              </button>
+            </div>
+          );
+        }
         return (
           <input
             id={fieldId}

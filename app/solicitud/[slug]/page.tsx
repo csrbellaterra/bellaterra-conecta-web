@@ -5,6 +5,8 @@ import { draftMode } from "next/headers";
 import Container from "@/components/ui/Container";
 import FormRenderer from "@/components/forms/FormRenderer";
 import { getEvent, getForm, getUpcomingEvents } from "@/lib/content";
+import CommercialFormPage from "@/components/forms/CommercialFormPage";
+import { COMMERCIAL_INTRO, isCommercialSlug, normalizeIntent } from "@/lib/forms/commercialForm";
 
 /**
  * Cada formulario V2 es accesible en su propia URL, además de poder
@@ -24,7 +26,11 @@ import { getEvent, getForm, getUpcomingEvents } from "@/lib/content";
  * texto libre como fuente principal de identificación del evento.
  */
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: { slug: string }; searchParams: { ctaSource?: string } }): Promise<Metadata> {
+  if (isCommercialSlug(params.slug)) {
+    const intro = COMMERCIAL_INTRO[normalizeIntent(searchParams.ctaSource)][params.slug];
+    return { title: `${intro.title} · ${intro.eyebrow}`, description: intro.text, robots: { index: false } };
+  }
   const form = await getForm(params.slug);
   if (!form) return {};
   return {
@@ -40,6 +46,12 @@ export default async function SolicitudPage({
   params: { slug: string };
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
+  // V3: Jornadas profesionales y Eventos y celebraciones usan el formulario comercial del código.
+  if (isCommercialSlug(params.slug)) {
+    const ctaSource = typeof searchParams.ctaSource === "string" ? searchParams.ctaSource : undefined;
+    return <CommercialFormPage experience={params.slug} intent={normalizeIntent(ctaSource)} />;
+  }
+
   const { isEnabled: preview } = draftMode();
   const form = await getForm(params.slug, preview);
   if (!form || form.active === false) notFound();

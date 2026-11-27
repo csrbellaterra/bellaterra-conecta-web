@@ -508,6 +508,8 @@ export type FormQuestion = {
   step?: number;
   width?: "full" | "half";
   conditionalLogic?: FormQuestionConditionalLogic;
+  /** Solo formularios del código (shortText): botón «Todavía no lo sé» que responde con este texto. */
+  unknownLabel?: string;
 };
 
 /** Título editable por número de paso (form.steps en Sanity), ej. {step:1, title:"Sobre ti"}. */

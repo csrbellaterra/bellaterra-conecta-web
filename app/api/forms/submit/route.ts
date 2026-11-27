@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-import { AirtableConfigError, createAirtableSubmission } from "@/lib/forms/airtable";
+import { AirtableConfigError, createAirtableSubmission, type SubmissionRecord } from "@/lib/forms/airtable";
+import { buildCommercialForm, EXPERIENCE_LABELS, INTENT_LABELS, isCommercialSlug, normalizeIntent } from "@/lib/forms/commercialForm";
+import { createSheetsLead, isSheetsConfigured, type LeadPayload } from "@/lib/forms/sheets";
 import { checkRateLimit } from "@/lib/forms/rateLimit";
 import { getForm } from "@/lib/content";
 import type { FormQuestion } from "@/types/content";
@@ -20,6 +22,15 @@ export const runtime = "nodejs";
  * validación del navegador — "no confiar en datos enviados por
  * navegador"), y consentimiento de privacidad obligatorio y separado
  * del consentimiento de marketing (que nunca viene premarcado).
+ *
+ * Fase 3 (V3): los formularios comerciales (empresas, eventos) se validan
+ * contra la definición del código (lib/forms/commercialForm.ts) y se
+ * guardan en Google Sheets (Apps Script firmado, lib/forms/sheets.ts).
+ * Con Sheets configurado, TODAS las solicitudes van solo a Sheets, sin
+ * respaldo a Airtable: si falla, el usuario recibe un error y puede
+ * reintentar (el mismo submissionId evita filas duplicadas). El código de
+ * Airtable se conserva solo para entornos sin Sheets (formularios antiguos)
+ * hasta completar la transición. Solo se responde ok con la solicitud guardada.
  */
 
 const answerSchema = z.object({
@@ -56,7 +67,14 @@ const submitSchema = z.object({
   // bots. Debe llegar vacío siempre. El nombre es deliberadamente
   // "genérico" para no delatar su propósito a bots simples.
   website: z.string().max(0, "Solicitud rechazada.").optional().default(""),
+  /** Generado en el navegador una vez por formulario: los reintentos no duplican filas. */
+  submissionId: z.string().uuid().optional(),
+  /** Milisegundos desde que se abrió el formulario (antispam básico). */
+  elapsedMs: z.number().optional(),
 });
+
+/** Por debajo de este tiempo, el envío se anota en el log como posible automatizado (nunca se descarta). */
+const MIN_FILL_MS = 2500;
 
 /** Ids de pregunta habituales (ver los FORM_* definidos en scripts/create-forms.ts) usados para rellenar las columnas de conveniencia de Airtable. Todas las respuestas, mapeadas o no, quedan siempre en answersJson. */
 const FIELD_ALIASES: Record<string, string[]> = {
@@ -221,16 +239,23 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Un envío muy rápido no se descarta (podría ser una persona con autocompletado): se registra y se anota.
+  if (typeof data.elapsedMs === "number" && data.elapsedMs < MIN_FILL_MS) {
+    console.warn(`[api/forms/submit] Envío rápido (${data.elapsedMs} ms) de ${data.formSlug}: se registra igualmente.`);
+  }
+
   // Carga el formulario REAL desde Sanity y valida dinámicamente contra
   // su definición actual — nunca contra lo que el cliente cree que es
   // el formulario. Si el formulario no existe o está inactivo, se
   // rechaza el envío (evita que alguien reproduzca una petición a un
   // slug borrado/desactivado).
-  const form = await getForm(data.formSlug);
+  const commercial = isCommercialSlug(data.formSlug);
+  const form = commercial ? buildCommercialForm(data.formSlug as "empresas" | "eventos") : await getForm(data.formSlug);
   if (!form || form.active === false) {
     return NextResponse.json({ ok: false, error: "Este formulario ya no está disponible." }, { status: 404 });
   }
 
+  if (commercial) data.tracking.ctaSource = normalizeIntent(data.tracking.ctaSource);
   const validationErrors = validateAnswersAgainstForm(form.questions, data.answers, data.tracking.ctaSource);
   if (validationErrors.length > 0) {
     console.error("[api/forms/submit] Validación server-side falló:", validationErrors);
@@ -250,46 +275,129 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const submissionId = crypto.randomUUID();
+  const submissionId = data.submissionId ?? crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const answer = (aliases: string[]) => findAnswerByAliases(data.answers, aliases);
 
-  try {
-    await createAirtableSubmission({
-      submissionId,
-      createdAt: new Date().toISOString(),
-      formSlug: data.formSlug,
-      formTitle: data.formTitle,
-      pageSource: data.pageSource,
-      status: "New",
-      name: findAnswerByAliases(data.answers, FIELD_ALIASES.name),
-      email: findAnswerByAliases(data.answers, FIELD_ALIASES.email),
-      phone: findAnswerByAliases(data.answers, FIELD_ALIASES.phone),
-      company: findAnswerByAliases(data.answers, FIELD_ALIASES.company),
-      ctaSource: data.tracking.ctaSource,
-      sourceUrl: data.tracking.sourceUrl,
-      eventId: data.tracking.eventId,
-      eventTitle: data.tracking.eventTitle,
-      eventDate: data.tracking.eventDate || findAnswerByAliases(data.answers, FIELD_ALIASES.eventDate),
-      peopleCount: findAnswerByAliases(data.answers, FIELD_ALIASES.peopleCount),
-      selectedOptions: findSelectedOptions(data.answers),
-      message: findAnswerByAliases(data.answers, FIELD_ALIASES.message),
-      answersJson: JSON.stringify(data.answers),
-      utmSource: data.tracking.utmSource,
-      utmMedium: data.tracking.utmMedium,
-      utmCampaign: data.tracking.utmCampaign,
-      privacyAccepted: data.privacyAccepted,
-      marketingAccepted: data.marketingAccepted,
-    });
-  } catch (error) {
-    if (error instanceof AirtableConfigError) {
-      console.error("[api/forms/submit] Airtable no está configurado:", error.message);
-      return NextResponse.json(
-        { ok: false, error: "El envío de formularios no está disponible todavía. Inténtalo por teléfono o email." },
-        { status: 500 }
-      );
+  const airtableRecord: SubmissionRecord = {
+    submissionId,
+    createdAt,
+    formSlug: data.formSlug,
+    formTitle: data.formTitle,
+    pageSource: data.pageSource,
+    status: "New",
+    name: answer(FIELD_ALIASES.name),
+    email: answer(FIELD_ALIASES.email),
+    phone: answer(FIELD_ALIASES.phone),
+    company: answer(FIELD_ALIASES.company),
+    ctaSource: data.tracking.ctaSource,
+    sourceUrl: data.tracking.sourceUrl,
+    eventId: data.tracking.eventId,
+    eventTitle: data.tracking.eventTitle,
+    eventDate: data.tracking.eventDate || answer(FIELD_ALIASES.eventDate),
+    peopleCount: answer(FIELD_ALIASES.peopleCount),
+    selectedOptions: findSelectedOptions(data.answers),
+    message: answer(FIELD_ALIASES.message),
+    answersJson: JSON.stringify(data.answers),
+    utmSource: data.tracking.utmSource,
+    utmMedium: data.tracking.utmMedium,
+    utmCampaign: data.tracking.utmCampaign,
+    privacyAccepted: data.privacyAccepted,
+    marketingAccepted: data.marketingAccepted,
+  };
+
+  const failed = () =>
+    NextResponse.json(
+      { ok: false, error: "No se ha podido registrar la solicitud. Inténtalo de nuevo en unos segundos." },
+      { status: 502 }
+    );
+
+  // Google Sheets es el destino de todas las solicitudes nuevas, sin respaldo
+  // silencioso: si falla, el usuario ve el error y reintenta con el mismo
+  // submissionId (el Apps Script no duplica filas con un ID ya registrado).
+  if (isSheetsConfigured()) {
+    try {
+      const result = await createSheetsLead(buildLead(form.questions, data, submissionId, createdAt, commercial));
+      if (result.notified === false) {
+        // La fila está guardada; el aviso por correo falló y queda anotado en la hoja.
+        console.error(`[api/forms/submit] Solicitud ${submissionId} guardada en Sheets sin aviso por correo: ${result.notifyError ?? "sin detalle"}`);
+      }
+      return NextResponse.json({ ok: true, submissionId, intent: data.tracking.ctaSource });
+    } catch (error) {
+      console.error(`[api/forms/submit] Solicitud ${submissionId} NO guardada: Google Sheets falló.`, error);
+      return failed();
     }
-    console.error("[api/forms/submit] Error escribiendo en Airtable:", error);
-    return NextResponse.json({ ok: false, error: "No se ha podido enviar el formulario. Inténtalo de nuevo." }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true, submissionId });
+  // Sin Sheets configurado, los formularios comerciales no tienen otro destino.
+  if (commercial) {
+    console.error(`[api/forms/submit] Solicitud ${submissionId} NO guardada: Google Sheets no está configurado.`);
+    return failed();
+  }
+
+  // Transición: solo en entornos sin Sheets configurado, los formularios antiguos
+  // de Sanity siguen usando Airtable (código conservado hasta retirarlo).
+  try {
+    await createAirtableSubmission(airtableRecord);
+  } catch (error) {
+    if (error instanceof AirtableConfigError) {
+      console.error(`[api/forms/submit] Solicitud ${submissionId} NO guardada: ningún destino disponible.`, error.message);
+    } else {
+      console.error(`[api/forms/submit] Solicitud ${submissionId} NO guardada: Airtable también falló.`, error);
+    }
+    return failed();
+  }
+
+  return NextResponse.json({ ok: true, submissionId, intent: data.tracking.ctaSource });
+}
+
+/** Respuesta legible: para preguntas de opciones, la etiqueta en vez del valor interno. */
+function readableAnswer(questions: FormQuestion[], answers: z.infer<typeof answerSchema>[], id: string): string | undefined {
+  const found = answers.find((a) => a.questionId === id);
+  if (!found) return undefined;
+  const options = questions.find((question) => question.id === id)?.options ?? [];
+  const label = (value: string) => options.find((option) => option.value === value)?.label ?? value;
+  const values = Array.isArray(found.answer) ? found.answer.map(label) : [typeof found.answer === "string" ? label(found.answer) : String(found.answer)];
+  const text = values.join(", ").trim();
+  return text || undefined;
+}
+
+function buildLead(
+  questions: FormQuestion[],
+  data: z.infer<typeof submitSchema>,
+  id: string,
+  createdAt: string,
+  commercial: boolean
+): LeadPayload {
+  const pick = (questionId: string) => readableAnswer(questions, data.answers, questionId);
+  const intent = data.tracking.ctaSource;
+  return {
+    id,
+    createdAt,
+    formSlug: data.formSlug,
+    formTitle: data.formTitle,
+    experience: commercial ? EXPERIENCE_LABELS[data.formSlug as "empresas" | "eventos"] : data.formTitle || data.formSlug,
+    intent: commercial ? INTENT_LABELS[normalizeIntent(intent)] : intent || "Contacto",
+    name: findAnswerByAliases(data.answers, FIELD_ALIASES.name),
+    company: findAnswerByAliases(data.answers, FIELD_ALIASES.company),
+    email: findAnswerByAliases(data.answers, FIELD_ALIASES.email),
+    phone: findAnswerByAliases(data.answers, FIELD_ALIASES.phone),
+    meetingType: pick("tipo_encuentro"),
+    approxDate: data.tracking.eventDate || findAnswerByAliases(data.answers, FIELD_ALIASES.eventDate),
+    people: pick("num_personas") ?? findAnswerByAliases(data.answers, FIELD_ALIASES.peopleCount),
+    duration: pick("duracion") ?? pick("horario_duracion"),
+    modality: pick("preferencia"),
+    budget: pick("presupuesto"),
+    services: pick("servicios"),
+    visitPreference: pick("fecha_visita"),
+    message: findAnswerByAliases(data.answers, FIELD_ALIASES.message),
+    answersJson: JSON.stringify(data.answers),
+    pageSource: data.pageSource,
+    sourceUrl: data.tracking.sourceUrl,
+    utmSource: data.tracking.utmSource,
+    utmMedium: data.tracking.utmMedium,
+    utmCampaign: data.tracking.utmCampaign,
+    privacyAccepted: data.privacyAccepted,
+    marketingAccepted: data.marketingAccepted,
+  };
 }
