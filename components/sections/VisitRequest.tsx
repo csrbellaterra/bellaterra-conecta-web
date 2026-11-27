@@ -1,6 +1,7 @@
 import AnimatedIn from "@/components/ui/AnimatedIn";
 import { HOME_V3_COPY } from "@/lib/homeCopy";
 import { COMMERCIAL_LINKS, VISIT_PATH } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
 
 /**
  * Cierre «Solicitar una visita» (Home V3 y /visitar): se elige la
@@ -11,10 +12,19 @@ import { COMMERCIAL_LINKS, VISIT_PATH } from "@/lib/navigation";
  * Es un formulario GET normal hacia /visitar (funciona sin JavaScript). No
  * muestra fechas ni disponibilidad: la visita se acuerda después.
  */
-export default function VisitRequest({ id = "visitar", headingLevel = "h2" }: { id?: string; headingLevel?: "h1" | "h2" }) {
+export default function VisitRequest({
+  id = "visitar",
+  headingLevel = "h2",
+  fullScreen = false,
+}: {
+  id?: string;
+  headingLevel?: "h1" | "h2";
+  /** /visitar: cabe en una pantalla, con márgenes contenidos. */
+  fullScreen?: boolean;
+}) {
   const Heading = headingLevel;
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 bg-surface py-20 sm:py-28 lg:py-32">
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("scroll-mt-24 bg-surface", fullScreen ? "w-full py-5 sm:py-10" : "py-20 sm:py-28 lg:py-32")}>
       <AnimatedIn className="mx-auto flex w-full max-w-content flex-col items-center gap-6 px-5 text-center sm:px-8 lg:px-12">
         <Heading id={`${id}-title`} className="max-w-3xl font-serif text-4xl leading-tight text-text sm:text-5xl lg:text-[3.25rem]">
           {HOME_V3_COPY.visitHeading}

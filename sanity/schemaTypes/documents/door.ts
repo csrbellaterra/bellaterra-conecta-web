@@ -369,6 +369,66 @@ export default defineType({
       type: "string",
       group: "impact",
     }),
+    defineField({
+      name: "priceGuide",
+      title: "Precios orientativos (V3)",
+      description: "Solo tarifas aprobadas. Mientras esté desactivado o sin tablas, la página invita a solicitar una orientación de precio.",
+      type: "object",
+      group: "doorPage",
+      fields: [
+        defineField({ name: "enabled", title: "Mostrar precios en la web", type: "boolean", initialValue: false }),
+        defineField({ name: "title", title: "Título", type: "string" }),
+        defineField({ name: "intro", title: "Introducción", type: "text", rows: 2 }),
+        defineField({
+          name: "tables",
+          title: "Tablas de tarifas",
+          type: "array",
+          of: [
+            {
+              type: "object",
+              name: "priceTable",
+              fields: [
+                defineField({ name: "season", title: "Temporada", type: "string", validation: (Rule) => Rule.required() }),
+                defineField({ name: "period", title: "Periodo", type: "string" }),
+                defineField({ name: "modality", title: "Modalidad", type: "string", validation: (Rule) => Rule.required() }),
+                defineField({ name: "inclusions", title: "Qué incluye", type: "array", of: [{ type: "string" }] }),
+                defineField({
+                  name: "rates",
+                  title: "Tarifas",
+                  type: "array",
+                  validation: (Rule) => Rule.required().min(1),
+                  of: [
+                    {
+                      type: "object",
+                      name: "priceRate",
+                      fields: [
+                        defineField({
+                          name: "dayType",
+                          title: "Día",
+                          type: "string",
+                          options: { list: [{ title: "Entre semana", value: "weekday" }, { title: "Fin de semana", value: "weekend" }] },
+                          validation: (Rule) => Rule.required(),
+                        }),
+                        defineField({ name: "hours", title: "Duración (horas)", type: "number", validation: (Rule) => Rule.required().positive() }),
+                        defineField({ name: "price", title: "Precio (€)", type: "number", validation: (Rule) => Rule.required().min(0) }),
+                      ],
+                      preview: {
+                        select: { day: "dayType", hours: "hours", price: "price" },
+                        prepare: ({ day, hours, price }) => ({ title: `${day === "weekend" ? "Fin de semana" : "Entre semana"} · ${hours} h`, subtitle: `${price} €` }),
+                      },
+                    },
+                  ],
+                }),
+                defineField({ name: "taxNote", title: "Impuestos (texto)", type: "string" }),
+                defineField({ name: "plastyNote", title: "Aportación PLASTY (texto)", type: "string" }),
+              ],
+              preview: { select: { title: "modality", subtitle: "season" } },
+            },
+          ],
+        }),
+        defineField({ name: "note", title: "Nota general", type: "string" }),
+      ],
+    }),
     defineField({ name: "seo", title: "SEO", type: "seoFields", group: "seo" }),
   ],
   orderings: [

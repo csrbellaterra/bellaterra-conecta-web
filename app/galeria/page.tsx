@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import { draftMode } from "next/headers";
-import { getGalleryItems } from "@/lib/content";
+import { PHASE1_GALLERY } from "@/lib/galleryPhase1";
 import GalleryPageTemplate from "@/components/GalleryPageTemplate";
 
 export const metadata: Metadata = {
   title: "Galería — Bellaterra Conecta",
-  description: "Fotografías de la finca, empresas, eventos, estancias, comunidad y pickleball en Bellaterra Conecta.",
+  description: "Fotografías actuales de la finca, las jornadas profesionales y las celebraciones en Bellaterra Conecta.",
 };
 
-export default async function GaleriaPage() {
-  const { isEnabled: preview } = draftMode();
-  const items = await getGalleryItems(undefined, preview);
-  return <GalleryPageTemplate items={items} />;
+export default function GaleriaPage() {
+  return <GalleryPageTemplate items={PHASE1_GALLERY} />;
 }

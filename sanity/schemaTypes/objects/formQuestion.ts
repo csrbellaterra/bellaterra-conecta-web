@@ -77,7 +77,12 @@ export default defineType({
       type: "object",
       description: "Muestra esta pregunta solo si otra pregunta anterior cumple una condición.",
       fields: [
-        defineField({ name: "dependsOnQuestionId", title: "Id de la pregunta de la que depende", type: "string" }),
+        defineField({
+          name: "dependsOnQuestionId",
+          title: "Id de la pregunta de la que depende",
+          type: "string",
+          description: 'Usa "ctaSource" para depender de la intención del contacto (ej. "visita" o "presupuesto").',
+        }),
         defineField({
           name: "condition",
           title: "Condición",

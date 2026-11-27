@@ -98,10 +98,15 @@ function findSelectedOptions(answers: z.infer<typeof answerSchema>[]): string | 
  * sitios: si una pregunta está oculta por lógica condicional, no debe
  * exigirse aquí tampoco, aunque el cliente ya la haya ocultado.
  */
-function isQuestionVisible(question: FormQuestion, answersByQuestionId: Map<string, z.infer<typeof answerSchema>["answer"]>): boolean {
+function isQuestionVisible(
+  question: FormQuestion,
+  answersByQuestionId: Map<string, z.infer<typeof answerSchema>["answer"]>,
+  ctaSource?: string
+): boolean {
   const cond = question.conditionalLogic;
   if (!cond?.dependsOnQuestionId) return true;
-  const dependsValue = answersByQuestionId.get(cond.dependsOnQuestionId);
+  // "ctaSource": depende de la intención del contacto (ver CTA_SOURCE_DEPENDENCY en FormRenderer).
+  const dependsValue = cond.dependsOnQuestionId === "ctaSource" ? ctaSource ?? "" : answersByQuestionId.get(cond.dependsOnQuestionId);
   const compareValue = cond.value ?? "";
 
   if (cond.condition === "contains") {
@@ -130,13 +135,14 @@ function isValueEmpty(value: z.infer<typeof answerSchema>["answer"] | undefined)
  */
 function validateAnswersAgainstForm(
   questions: FormQuestion[],
-  answers: z.infer<typeof answerSchema>[]
+  answers: z.infer<typeof answerSchema>[],
+  ctaSource?: string
 ): string[] {
   const errors: string[] = [];
   const byId = new Map(answers.map((a) => [a.questionId, a.answer]));
 
   for (const question of questions) {
-    if (!isQuestionVisible(question, byId)) continue;
+    if (!isQuestionVisible(question, byId, ctaSource)) continue;
     const value = byId.get(question.id);
     const empty = isValueEmpty(value);
 
@@ -225,7 +231,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "Este formulario ya no está disponible." }, { status: 404 });
   }
 
-  const validationErrors = validateAnswersAgainstForm(form.questions, data.answers);
+  const validationErrors = validateAnswersAgainstForm(form.questions, data.answers, data.tracking.ctaSource);
   if (validationErrors.length > 0) {
     console.error("[api/forms/submit] Validación server-side falló:", validationErrors);
     return NextResponse.json({ ok: false, error: "Revisa los datos del formulario.", issues: validationErrors }, { status: 400 });

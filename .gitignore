@@ -46,3 +46,6 @@ pnpm-debug.log*
 # Vídeo de la Home: copias locales para probar en localhost (en producción se sirven
 # desde almacenamiento externo; ver docs/fase-cinematica/VIDEO_HOME_INTEGRACION.md)
 /public/videos/
+
+# Vista previa local de tarifas: nunca versionar importes (repositorio público)
+*.local.json

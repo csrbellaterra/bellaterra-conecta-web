@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { draftMode } from "next/headers";
-import { getAllDoors, getDoor } from "@/lib/content";
-import DoorPageTemplateV2 from "@/components/DoorPageTemplateV2";
+import { getDoor, getImpactSettings } from "@/lib/content";
+import CommercialDoorTemplate from "@/components/CommercialDoorTemplate";
+import { COMMERCIAL_PAGES } from "@/lib/commercialCopy";
+import { getLocalPricePreview } from "@/lib/localPricePreview";
 
 const DOOR_ID = "eventos" as const;
 
@@ -15,9 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function EventosPage() {
+export default async function EventosPage({ searchParams }: { searchParams: { precios?: string } }) {
   const { isEnabled: preview } = draftMode();
-  const [door, allDoors] = await Promise.all([getDoor(DOOR_ID, preview), getAllDoors(preview)]);
+  const [door, impact] = await Promise.all([getDoor(DOOR_ID, preview), getImpactSettings(preview)]);
   if (!door) notFound();
-  return <DoorPageTemplateV2 door={door} allDoors={allDoors} />;
+  // Solo en desarrollo; en producción ni se consulta la URL y la página sigue siendo estática.
+  const localPrices = process.env.NODE_ENV === "development" && searchParams.precios === "1" ? await getLocalPricePreview(DOOR_ID) : undefined;
+  return <CommercialDoorTemplate door={door} page={COMMERCIAL_PAGES[DOOR_ID]} impact={impact} localPrices={localPrices} />;
 }

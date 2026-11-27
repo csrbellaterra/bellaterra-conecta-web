@@ -52,10 +52,18 @@ function formatEventDate(isoDate: string): string {
   }
 }
 
-function isVisible(question: FormQuestion, answers: Answers): boolean {
+/**
+ * Una pregunta puede depender de la intención del contacto en vez de otra
+ * pregunta: dependsOnQuestionId = "ctaSource" (ej. la preferencia de fecha de
+ * visita, solo con ctaSource = "visita"). Misma regla en el servidor
+ * (app/api/forms/submit/route.ts).
+ */
+export const CTA_SOURCE_DEPENDENCY = "ctaSource";
+
+function isVisible(question: FormQuestion, answers: Answers, ctaSource?: string): boolean {
   const cond = question.conditionalLogic;
   if (!cond?.dependsOnQuestionId) return true;
-  const dependsValue = answers[cond.dependsOnQuestionId];
+  const dependsValue = cond.dependsOnQuestionId === CTA_SOURCE_DEPENDENCY ? ctaSource ?? "" : answers[cond.dependsOnQuestionId];
   const compareValue = cond.value ?? "";
 
   if (cond.condition === "contains") {
@@ -67,6 +75,24 @@ function isVisible(question: FormQuestion, answers: Answers): boolean {
   const matches = currentAsString === compareValue;
   return cond.condition === "notEquals" ? !matches : matches;
 }
+
+/** Confirmación según la intención comercial (V3): explica el siguiente paso sin dar nada por confirmado ni enviado. */
+const INTENT_SUCCESS: Record<string, { title: string; text: string }> = {
+  visita: {
+    title: "Hemos recibido tu solicitud de visita",
+    text: "La visita todavía no está confirmada. Te contactaremos por teléfono, si nos lo has facilitado, o por correo para acordar el día y la hora.",
+  },
+  presupuesto: {
+    title: "Hemos recibido tu solicitud",
+    text: "Revisaremos los datos y te contactaremos por teléfono, si nos lo has facilitado, o por correo con una orientación de precio. Después, si te encaja, podremos concertar una visita a la finca.",
+  },
+};
+
+/** Botón de envío según la intención comercial (V3); el resto usa el de Sanity. */
+const INTENT_SUBMIT_LABELS: Record<string, string> = {
+  visita: "Solicitar la visita",
+  presupuesto: "Solicitar orientación de precio",
+};
 
 function isAnswerEmpty(value: AnswerValue): boolean {
   if (value === undefined || value === null) return true;
@@ -177,7 +203,7 @@ export default function FormRenderer({
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const currentQuestions = steps[stepIndex].filter((q) => isVisible(q, answers));
+  const currentQuestions = steps[stepIndex].filter((q) => isVisible(q, answers, ctaSource));
 
   function setAnswer(id: string, value: AnswerValue) {
     setAnswers((prev) => ({ ...prev, [id]: value }));
@@ -192,7 +218,7 @@ export default function FormRenderer({
   function validateQuestions(questions: FormQuestion[]): boolean {
     const nextErrors: Record<string, string> = {};
     for (const q of questions) {
-      if (!isVisible(q, answers)) continue;
+      if (!isVisible(q, answers, ctaSource)) continue;
       const value = answers[q.id];
       const empty = isAnswerEmpty(value);
 
@@ -250,7 +276,7 @@ export default function FormRenderer({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
 
-    const allVisibleQuestions = renderableQuestions.filter((q) => isVisible(q, answers));
+    const allVisibleQuestions = renderableQuestions.filter((q) => isVisible(q, answers, ctaSource));
     if (!validateQuestions(isMultiStep ? currentQuestions : allVisibleQuestions)) return;
 
     if (isFamilyDayForm && !resolvedFamilyDayEvent) {
@@ -334,10 +360,11 @@ export default function FormRenderer({
   }
 
   if (status === "success") {
-    const successText = form.successText || SUCCESS_FALLBACK[form.slug];
+    const intentSuccess = ctaSource ? INTENT_SUCCESS[ctaSource] : undefined;
+    const successText = intentSuccess?.text || form.successText || SUCCESS_FALLBACK[form.slug];
     return (
       <div className="py-10 text-center">
-        <h3 className="font-serif text-2xl text-ink">{form.successTitle || "¡Gracias!"}</h3>
+        <h3 className="font-serif text-2xl text-ink">{intentSuccess?.title || form.successTitle || "¡Gracias!"}</h3>
         {successText && <p className="mt-3 text-muted">{successText}</p>}
         <Link
           href="/"
@@ -357,9 +384,11 @@ export default function FormRenderer({
   const ctaContextText =
     ctaSource === "visita"
       ? "Solicitud de visita · Te propondremos un momento para enseñarte la finca."
-      : ctaSource === "contacto-general"
-        ? "Cuéntanos en qué podemos ayudarte."
-        : undefined;
+      : ctaSource === "presupuesto"
+        ? "Presupuesto orientativo · Cuéntanos qué tienes en mente y te enviaremos una orientación."
+        : ctaSource === "contacto-general"
+          ? "Cuéntanos en qué podemos ayudarte."
+          : undefined;
 
   return (
     <div>
@@ -474,7 +503,7 @@ export default function FormRenderer({
               title={isFamilyDayForm && !resolvedFamilyDayEvent ? "Elige a qué Family Day te apuntas antes de enviar" : undefined}
               className="rounded-pill bg-ink px-6 py-3 text-sm font-medium text-background transition hover:opacity-90 disabled:opacity-50"
             >
-              {status === "submitting" ? "Enviando…" : form.submitLabel || "Enviar"}
+              {status === "submitting" ? "Enviando…" : (ctaSource && INTENT_SUBMIT_LABELS[ctaSource]) || form.submitLabel || "Enviar"}
             </button>
           )}
         </div>

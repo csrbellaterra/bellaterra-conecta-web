@@ -14,7 +14,7 @@ export const DOOR_INFO_ID = "informacion";
  * portada editorial si no, y el hero estático de siempre como último recurso.
  * Los textos siguen el mismo orden que DoorHero.
  */
-export default function DoorIntro({ door }: { door: Door }) {
+export default function DoorIntro({ door, ctaSource }: { door: Door; ctaSource?: string }) {
   const intro = resolveIntro(door);
   if (!intro) return <DoorHero door={door} />;
 
@@ -25,7 +25,7 @@ export default function DoorIntro({ door }: { door: Door }) {
     headline: door.heroHeadline || door.headline || copy.hero.headline,
     description: door.heroDescription || door.introduction || copy.hero.description,
     ctaLabel: experienceCopy(door.primaryCtaLabel, fallbackCta),
-    ctaHref: `/solicitud/${door.primaryForm || door.slug}`,
+    ctaHref: `/solicitud/${door.primaryForm || door.slug}${ctaSource ? `?ctaSource=${ctaSource}` : ""}`,
     skipTo: DOOR_INFO_ID,
   };
   return intro.kind === "film" ? <CinematicIntro scenes={intro.scenes} {...props} /> : <DoorCover scene={intro.scene} {...props} />;

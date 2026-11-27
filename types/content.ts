@@ -108,6 +108,33 @@ export type Door = {
   finalCtaForm?: string;
   /** Introducción cinematográfica por scroll (bloque A); apagada si no está activada */
   cinematicIntro?: { enabled?: boolean; scenes?: CinematicSceneDoc[] };
+  /** V3: tarifas orientativas aprobadas (Sanity); sin ellas, invitación a pedir presupuesto */
+  priceGuide?: PriceGuide;
+};
+
+export type PriceGuide = {
+  enabled?: boolean;
+  title?: string;
+  intro?: string;
+  tables?: PriceTable[];
+  note?: string;
+  /** Servicios adicionales con precio propio (p. ej. pickleball) */
+  extrasTitle?: string;
+  extras?: { label: string; price: number }[];
+  extrasNote?: string;
+  /** Solo vista previa local (lib/localPricePreview.ts) */
+  previewLabel?: string;
+};
+
+export type PriceTable = {
+  season: string;
+  period?: string;
+  modality: string;
+  inclusions?: string[];
+  /** `total`: importe final con la aportación PLASTY, introducido como contenido (no se calcula). */
+  rates: { dayType: "weekday" | "weekend"; hours: number; price: number; total?: number }[];
+  taxNote?: string;
+  plastyNote?: string;
 };
 
 /** Movimiento de cámara simulado sobre la foto (nunca altera la imagen). */

@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 const CATEGORY_LABELS: Record<GalleryCategory, string> = {
   finca: "La finca",
-  empresas: "Empresas",
-  eventos: "Eventos",
+  empresas: "Jornadas profesionales",
+  eventos: "Eventos y celebraciones",
   estancias: "Estancias",
   comunidad: "Comunidad",
   pickleball: "Pickleball",

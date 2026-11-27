@@ -179,6 +179,7 @@ export const doorFieldsProjection = `{
   finalCtaBody,
   finalCtaLabel,
   "finalCtaForm": finalCtaForm->slug.current,
+  "priceGuide": priceGuide{ enabled, title, intro, "tables": tables[]{ season, period, modality, inclusions, "rates": rates[]{ dayType, hours, price }, taxNote, plastyNote }, note },
   "cinematicIntro": cinematicIntro{
     enabled,
     "scenes": scenes[]{ "media": media ${media2Projection}, eyebrow, title, body, motion }
