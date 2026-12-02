@@ -33,7 +33,7 @@ export default function HomeTwoPortals() {
               <AnimatedIn delay={index * 0.1} className="h-full">
                 <Link
                   href={portal.url}
-                  className="relative block aspect-[4/5] w-full overflow-hidden bg-ink outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-olive sm:aspect-[16/11] lg:aspect-auto lg:h-full"
+                  className="relative block aspect-[4/5] max-[359px]:aspect-[5/8] w-full overflow-hidden bg-ink outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-olive sm:aspect-[16/11] lg:aspect-auto lg:h-full"
                 >
                   {/* Anchos estáticos ya generados (sin el optimizador de Next, lento en frío). */}
                   <img
@@ -48,14 +48,14 @@ export default function HomeTwoPortals() {
                     className="absolute inset-0 h-full w-full object-cover transition-[transform,filter] duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/portal:scale-[1.03] group-focus-within/portal:scale-[1.03] lg:group-hover/portals:brightness-[0.8] lg:group-hover/portal:!brightness-100"
                     style={{ objectPosition: portal.focus }}
                   />
-                  <div className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-ink/90 via-ink/50 via-45% to-transparent" />
-
-                  <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 sm:p-8 lg:p-10 xl:p-12">
-                    <span className="font-sans text-xs uppercase tracking-[0.3em] text-white/80">{portal.title}</span>
+                  {/* El degradado pertenece al bloque de texto: cubre siempre todo el texto (WCAG AA sobre la foto más clara)
+                      y se desvanece en el margen superior, sea cual sea el alto del panel o el número de líneas. */}
+                  <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 bg-[linear-gradient(to_top,rgba(20,19,15,0.88)_0%,rgba(20,19,15,0.62)_calc(100%-8rem),rgba(20,19,15,0.42)_calc(100%-5rem),rgba(20,19,15,0.15)_calc(100%-2rem),rgba(20,19,15,0)_100%)] p-6 pt-32 sm:p-8 sm:pt-32 lg:p-10 lg:pt-32 xl:p-12 xl:pt-32">
+                    <span className="font-sans text-xs uppercase tracking-[0.3em] text-white">{portal.title}</span>
                     <h3 className="max-w-[17ch] font-serif text-[2.1rem] leading-[1.08] text-white sm:text-[2.6rem] lg:text-[clamp(2.2rem,3vw,3.1rem)]">
                       {portal.statement}
                     </h3>
-                    <p className="max-w-sm font-sans text-[15px] leading-relaxed text-white/85">{portal.detail}</p>
+                    <p className="max-w-sm font-sans text-[15px] leading-relaxed text-white/95">{portal.detail}</p>
                     <span className="mt-2 inline-flex items-center gap-3 font-sans text-xs font-medium uppercase tracking-[0.22em] text-white">
                       {portal.ctaLabel}
                       <span

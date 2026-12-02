@@ -74,6 +74,16 @@ export default function HeaderChrome({
           : "sticky bg-background text-text shadow-[0_1px_0_0_rgba(32,29,23,0.08)]"
       )}
     >
+      {/* Velo superior: el logo blanco y el menú se leen también sobre fotos claras. */}
+      {isTransparent ? (
+        <div
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-ink/70 via-ink/40 to-transparent transition-opacity duration-300",
+            showSolidChrome ? "opacity-0" : mobileSolid && "max-sm:opacity-0"
+          )}
+        />
+      ) : null}
       <div className="mx-auto flex w-full max-w-content items-center justify-between gap-6 px-5 py-3 sm:px-8 lg:px-12">
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Bellaterra Conecta — inicio">
           {logo ? (
@@ -85,8 +95,10 @@ export default function HeaderChrome({
               className={cn("h-12 w-auto transition-[filter] duration-300 sm:h-14 xl:h-16", !showSolidChrome ? (mobileSolid ? "sm:brightness-0 sm:invert" : "brightness-0 invert") : "")}
               priority
             />
-          ) : null}
-          <span className={cn("whitespace-nowrap font-serif text-base tracking-wide sm:text-lg xl:text-xl", !showSolidChrome && (mobileSolid ? "sm:[text-shadow:0_1px_12px_rgba(20,19,15,0.5)]" : "[text-shadow:0_1px_12px_rgba(20,19,15,0.5)]"))}>{siteTitle}</span>
+          ) : (
+            // Solo si no hay logo: el logotipo ya contiene el nombre.
+            <span className={cn("whitespace-nowrap font-serif text-base tracking-wide sm:text-lg xl:text-xl", !showSolidChrome && (mobileSolid ? "sm:[text-shadow:0_1px_12px_rgba(20,19,15,0.5)]" : "[text-shadow:0_1px_12px_rgba(20,19,15,0.5)]"))}>{siteTitle}</span>
+          )}
         </Link>
 
         <div className="flex items-center gap-4 xl:gap-8">
