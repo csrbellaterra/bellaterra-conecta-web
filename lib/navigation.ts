@@ -42,6 +42,8 @@ const FOOTER_LINKS = [
   ...COMMERCIAL_LINKS,
   { label: "Impacto PLASTY", url: "/impacto" },
   { label: "Galería", url: "/galeria" },
+  // En /empresas y /eventos los demás CTA llevan al formulario: este es su único enlace a la página de visita.
+  { label: "Visitar la finca", url: "/visitar" },
   { label: "Nuestra historia", url: "/nuestra-historia" },
   { label: "Contacto", url: "/contacto" },
 ];

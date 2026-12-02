@@ -24,7 +24,7 @@ export const PAGE_SEO = {
     path: "/",
     title: "Bellaterra Conecta | Finca para empresas y celebraciones",
     description:
-      "Finca en Bellaterra, Barcelona, para jornadas profesionales, eventos y celebraciones. Salas, terraza, jardín y piscina. Solicita una visita y ven a conocerla.",
+      "Bellaterra Conecta es una finca privada en Bellaterra, cerca de Barcelona, para jornadas profesionales, reuniones de empresa y celebraciones. Descubre nuestros espacios y ven a visitarnos.",
     image: OG_IMAGES.finca,
     absoluteTitle: true,
   },
