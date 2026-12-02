@@ -94,8 +94,8 @@ export const SITEMAP_PATHS = ["/", "/empresas", "/eventos", "/galeria", "/impact
 /**
  * Datos estructurados de la Home. Solo información ya publicada y verificable:
  * sin horarios de apertura, teléfono, valoraciones, precios ni coordenadas.
- * La dirección se limita a la localidad: el domicilio del aviso legal es el del
- * titular y no está confirmado como dirección pública de la finca.
+ * Dirección confirmada el 02/12/2026 como dirección física de la finca (coincide
+ * con el domicilio del titular en el aviso legal).
  */
 export const HOME_JSON_LD = {
   "@context": "https://schema.org",
@@ -120,7 +120,8 @@ export const HOME_JSON_LD = {
       email: LEGAL_OWNER.email,
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Bellaterra, Cerdanyola del Vallès",
+        streetAddress: "Carrer Enric Losantos, 4",
+        addressLocality: "Cerdanyola del Vallès",
         addressRegion: "Barcelona",
         postalCode: "08193",
         addressCountry: "ES",
