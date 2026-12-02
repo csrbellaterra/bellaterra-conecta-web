@@ -4,9 +4,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Container from "@/components/ui/Container";
 import AnimatedIn from "@/components/ui/AnimatedIn";
-import DoorIntro, { DOOR_INFO_ID } from "@/components/sections/door/DoorIntro";
+import CommercialCover from "@/components/sections/commercial/CommercialCover";
+import DoorIntro, { DOOR_INFO_ID, doorIntroTexts } from "@/components/sections/door/DoorIntro";
 import PriceGuide from "@/components/sections/commercial/PriceGuide";
 import PlastyImpactBlock from "@/components/sections/PlastyImpactBlock";
+import { COMMERCIAL_INTRO, commercialCoverMedia } from "@/lib/commercialCover";
 import { withApprovedImages } from "@/lib/approvedMedia";
 import { INTRO_IMAGES } from "@/lib/introPlaceholders";
 import { PHASE1_IMAGES } from "@/lib/phase1Images";
@@ -16,7 +18,9 @@ import { cn } from "@/lib/utils";
 /**
  * Páginas comerciales V3 (Jornadas profesionales y Eventos y celebraciones).
  *
- * A · introducción cinematográfica (DoorIntro), sin cambios.
+ * A · portada de una foto o vídeo con los dos CTA (CommercialCover). La
+ *     introducción cinematográfica (DoorIntro) se conserva y se recupera con
+ *     COMMERCIAL_INTRO (lib/commercialCover.ts).
  * B · contenido comercial editorial (lib/commercialCopy.ts): propuesta de
  *     valor, modalidades, formatos, espacios, personalización, información práctica y
  *     capacidades por montaje, precios (door.priceGuide de Sanity), casos
@@ -43,11 +47,24 @@ export default function CommercialDoorTemplate({
   const visitHref = `/visitar?experiencia=${page.formSlug}`;
   const budgetHref = `/solicitud/${page.formSlug}?ctaSource=presupuesto`;
 
+  const hasCover = COMMERCIAL_INTRO[page.formSlug] === "cover";
+
   return (
     <>
-      <Header variant="transparent" />
+      <Header variant="transparent" mobileSolid={hasCover} />
       <main>
-        <DoorIntro door={door} ctaSource="presupuesto" />
+        {hasCover ? (
+          <CommercialCover
+            media={commercialCoverMedia(door, page.formSlug)}
+            {...doorIntroTexts(door)}
+            visitHref={visitHref}
+            visitLabel={page.primaryCta}
+            budgetHref={budgetHref}
+            budgetLabel={page.secondaryCta}
+          />
+        ) : (
+          <DoorIntro door={door} ctaSource="presupuesto" />
+        )}
 
         {/* Propuesta de valor — destino de «Saltar introducción». */}
         <section id={DOOR_INFO_ID} tabIndex={-1} className="scroll-mt-16 bg-background py-20 outline-none sm:py-28 lg:py-32">

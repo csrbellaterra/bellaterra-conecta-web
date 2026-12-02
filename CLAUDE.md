@@ -46,6 +46,7 @@ Las cifras y textos de aportación PLASTY (por puerta, por noche, por jornada, e
 - Antes de cambiar imágenes en la web o en Sanity, presentar la selección para aprobación.
 - La experiencia cinematográfica no tiene sonido.
 - Mantener el stack actual: Next.js, Sanity, formularios y Airtable.
+- **Excepción vigente (2/12/2026)**: `/empresas` y `/eventos` no usan scroll cinematográfico, sino portada directa (ver «Portadas comerciales»). Lo que sigue solo aplica a las demás experiencias.
 - El scroll cinematográfico (controlado por scroll) es para la introducción de las páginas de experiencia, no para la Home. Su base es el prototipo aislado `/experimento-scroll`; se integrará como un único componente reutilizable configurado desde los datos de cada puerta (Sanity), no como cuatro soluciones distintas.
 
 ## Estructura V3 — reestructuración comercial (14/11/2026)
@@ -58,6 +59,15 @@ Sustituye a la V2 en navegación y Home. Objetivo principal de la web: conseguir
 - No inventar USP, servicios de upselling, tarifas, cifras PLASTY ni testimonios; los precios se gestionarán desde Sanity cuando existan. No mostrar fechas de visita como confirmadas.
 - Fases: 1) Home y navegación (hecha); 2) contenido comercial de `/empresas` y `/eventos` con presupuesto/visita; 3) página Impacto PLASTY.
 
+### Portadas comerciales (2/12/2026)
+
+`/empresas` y `/eventos` abren con una portada de una sola imagen, scroll natural y los dos CTA visibles en la primera pantalla: «Visitar la finca» (`/visitar?experiencia=<slug>`) y «Solicitar presupuesto orientativo» (`/solicitud/<slug>?ctaSource=presupuesto`). No volver a poner un recorrido obligatorio por scroll antes del contenido comercial.
+
+- Componente: `components/sections/commercial/CommercialCover.tsx`, con la misma composición que la Home (teléfonos: ventana de imagen y textos sobre crema, con los botones antes de la descripción; desde tablet: imagen a sangre).
+- Imagen y vídeo se gestionan en Sanity: `door.coverMedia` (foto, o vídeo subido/externo con póster y versión móvil). Vacío, o vídeo sin póster: foto aprobada en `lib/commercialCover.ts`. El vídeo usa el reproductor de la Home (`HeroBackgroundVideo`): sin sonido, pausa desde el pie, movimiento reducido y ahorro de datos.
+- Los vídeos definitivos (Runway) están pendientes; solo a partir de fotografías reales de la finca.
+- Las introducciones por scroll (`components/cinematic`, escenas de `lib/doorExperience.ts`) se conservan; se recuperan con `COMMERCIAL_INTRO` en `lib/commercialCover.ts`, solo por decisión expresa.
+
 ## Estructura V2 (31/10/2026; navegación y Home sustituidas por la V3)
 
 - Cuatro experiencias principales: **Empresas, Eventos, Estancias y Comunidad**. Titular de marca: "Una finca. Cuatro formas de vivirla."
@@ -66,7 +76,7 @@ Sustituye a la V2 en navegación y Home. Objetivo principal de la web: conseguir
 - Menú: Experiencias (4) · Reservar pista · Nuestra historia · Impacto · Galería · Contacto.
 - **Home** corta: hero con vídeo de fondo (autoplay, muted, loop, playsInline, sin audio, con póster, pausa discreta, respeta `prefers-reduced-motion` y ahorro de datos) → cuatro portales visuales → cierre de identidad + PLASTY → CTA de contacto → footer. Las secciones largas por puerta no van en la Home; pertenecen a cada página de experiencia.
 - **Vídeo de la Home**: se monta a partir de las 13 fotografías numeradas de `Fotos Casa\Fotos Video Landing General` (storyboard en `docs/fase-cinematica/STORYBOARD_VIDEO_HOME.md`). Fidelidad a la finca real por encima de la continuidad: no inventar espacios para encadenar planos. Se sube a Sanity (`homePage.hero.media`), no al repositorio.
-- **Páginas de experiencia**: bloque A (introducción cinematográfica por scroll, 3–4 escenas, con opción de saltar) → bloque B (información comercial editorial) → bloque C (conversión hacia los formularios existentes que envían a Airtable). CTAs: Empresas → "Solicitar una propuesta"; Eventos → "Organizar mi evento"; Estancias → "Consultar disponibilidad"; Comunidad → "Participar en la comunidad". Mantener las rutas de formulario existentes.
+- **Páginas de experiencia** (en `/empresas` y `/eventos` manda «Portadas comerciales»): bloque A (introducción cinematográfica por scroll, 3–4 escenas, con opción de saltar) → bloque B (información comercial editorial) → bloque C (conversión hacia los formularios existentes que envían a Airtable). CTAs: Empresas → "Solicitar una propuesta"; Eventos → "Organizar mi evento"; Estancias → "Consultar disponibilidad"; Comunidad → "Participar en la comunidad". Mantener las rutas de formulario existentes.
 - **Impacto**: conservar la arquitectura existente (contador, PLASTY, Hall of Fame con consentimiento). El rediseño visual llegará más adelante, solo con cifras reales y verificadas.
 
 ## Protocolo de ejecución eficiente

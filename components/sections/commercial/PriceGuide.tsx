@@ -39,7 +39,7 @@ export default function PriceGuide({
           <h2 className="font-serif text-2xl leading-tight text-text sm:text-[1.75rem]">{fallback.title}</h2>
           <p className="max-w-2xl font-sans text-[15px] leading-relaxed text-muted">{fallback.body}</p>
         </div>
-        <Link href={budgetHref} className="btn-secondary-light w-fit shrink-0 whitespace-nowrap">
+        <Link href={budgetHref} className="btn-secondary-light w-fit shrink-0 max-sm:shrink sm:whitespace-nowrap">
           {ctaLabel} <span aria-hidden>→</span>
         </Link>
       </div>

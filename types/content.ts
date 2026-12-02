@@ -108,6 +108,8 @@ export type Door = {
   finalCtaForm?: string;
   /** Introducción cinematográfica por scroll (bloque A); apagada si no está activada */
   cinematicIntro?: { enabled?: boolean; scenes?: CinematicSceneDoc[] };
+  /** Portada de las páginas comerciales (/empresas y /eventos): foto o vídeo; sin ella, la foto aprobada en código */
+  coverMedia?: MediaField;
   /** V3: tarifas orientativas aprobadas (Sanity); sin ellas, invitación a pedir presupuesto */
   priceGuide?: PriceGuide;
 };

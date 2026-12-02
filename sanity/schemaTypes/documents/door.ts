@@ -282,10 +282,20 @@ export default defineType({
       group: "content",
     }),
     defineField({
+      name: "coverMedia",
+      title: "Portada de la página: foto o vídeo (Empresas y Eventos)",
+      description:
+        "Opcional. Vacío: se usa la foto aprobada de la web. Para un vídeo, elige «Vídeo subido» o «Vídeo externo», sin sonido, horizontal (16:9 en escritorio; en teléfonos se ve en una ventana apaisada, mejor 4:3) y añade siempre su póster: es la imagen que se ve al cargar, con ahorro de datos o con movimiento reducido.",
+      type: "mediaField",
+      group: "doorPage",
+      hidden: ({ document }) => !["empresas", "eventos"].includes((document?.slug as { current?: string } | undefined)?.current ?? ""),
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
       name: "cinematicIntro",
       title: "Introducción cinematográfica (V2)",
       description:
-        "Recorrido por scroll al abrir la página (3–4 escenas con fotos reales de la finca). Si está apagado o sin escenas, se usa la versión aprobada en código o el hero normal.",
+        "Recorrido por scroll al abrir la página (3–4 escenas con fotos reales de la finca). Empresas y Eventos usan ahora la portada de foto o vídeo, no este recorrido. Si está apagado o sin escenas, se usa la versión aprobada en código o el hero normal.",
       type: "object",
       group: "doorPage",
       fields: [

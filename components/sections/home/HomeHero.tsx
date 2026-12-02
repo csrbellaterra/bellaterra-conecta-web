@@ -2,6 +2,7 @@ import { getImageProps } from "next/image";
 import type { HeroBlock, MediaField, SanityImage } from "@/types/content";
 import HeroReveal from "@/components/ui/HeroReveal";
 import HeroBackgroundVideo, { type HeroVideoSources } from "./HeroBackgroundVideo";
+import { hotspotPosition, videoSourcesFromMedia } from "@/lib/heroVideo";
 import { HOME_V2_COPY, v2Copy } from "@/lib/homeCopy";
 
 /**
@@ -25,8 +26,6 @@ import { HOME_V2_COPY, v2Copy } from "@/lib/homeCopy";
 
 // Fotograma de dron de baja resolución que la V2 sustituye.
 const LEGACY_HERO_IMAGE_ASSET = "8327649d9148c8ca2704ad5eedf89ea813e5f61a";
-
-const hotspotPosition = (image: SanityImage) => (image.hotspot ? `${image.hotspot.x}% ${image.hotspot.y}%` : "50% 50%");
 
 const PROVISIONAL_POSTER: { desktop: SanityImage; mobile: SanityImage } = {
   desktop: {
@@ -53,20 +52,8 @@ const PROVISIONAL_POSTER: { desktop: SanityImage; mobile: SanityImage } = {
  * se ve el póster. Ver docs/fase-cinematica/VIDEO_HOME_INTEGRACION.md.
  */
 function heroVideoSources(media: MediaField): HeroVideoSources | null {
-  if (media.type === "video" && media.videoUrl) {
-    return {
-      desktop: { h264: media.videoUrl },
-      mobile: media.mobileVideoUrl ? { h264: media.mobileVideoUrl } : undefined,
-      mobileFit: media.mobileVideoFit,
-    };
-  }
-  if (media.type === "externalVideo" && (media.externalVideoUrl || media.externalVideoUrlAv1)) {
-    return {
-      desktop: { av1: media.externalVideoUrlAv1, h264: media.externalVideoUrl },
-      mobile: { av1: media.mobileExternalVideoUrlAv1, h264: media.mobileExternalVideoUrl ?? media.mobileVideoUrl },
-      mobileFit: media.mobileVideoFit,
-    };
-  }
+  const fromSanity = videoSourcesFromMedia(media);
+  if (fromSanity) return fromSanity;
   const base = process.env.HOME_HERO_VIDEO_BASE_URL?.replace(/\/$/, "");
   if (!base) return null;
   return {

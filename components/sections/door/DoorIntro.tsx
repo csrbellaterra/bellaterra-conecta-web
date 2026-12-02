@@ -8,6 +8,16 @@ import { experienceCopy, getDoorExperience, resolveIntro } from "@/lib/doorExper
 /** id del primer bloque tras la introducción, destino de «Saltar introducción». */
 export const DOOR_INFO_ID = "informacion";
 
+/** Textos de apertura de la puerta: Sanity y, si faltan, los de código. */
+export function doorIntroTexts(door: Door) {
+  const { hero } = DOOR_PAGE_COPY[door.id as DoorCopyId];
+  return {
+    eyebrow: door.heroEyebrow || door.eyebrow || hero.eyebrow,
+    headline: door.heroHeadline || door.headline || hero.headline,
+    description: door.heroDescription || door.introduction || hero.description,
+  };
+}
+
 /**
  * Bloque A de las páginas de experiencia: la introducción cinematográfica si
  * la puerta tiene escenas suficientes (Sanity o lib/doorExperience.ts), su
@@ -18,12 +28,9 @@ export default function DoorIntro({ door, ctaSource }: { door: Door; ctaSource?:
   const intro = resolveIntro(door);
   if (!intro) return <DoorHero door={door} />;
 
-  const copy = DOOR_PAGE_COPY[door.id as DoorCopyId];
-  const fallbackCta = getDoorExperience(door.id)?.ctaLabel ?? copy.hero.ctaLabel;
+  const fallbackCta = getDoorExperience(door.id)?.ctaLabel ?? DOOR_PAGE_COPY[door.id as DoorCopyId].hero.ctaLabel;
   const props = {
-    eyebrow: door.heroEyebrow || door.eyebrow || copy.hero.eyebrow,
-    headline: door.heroHeadline || door.headline || copy.hero.headline,
-    description: door.heroDescription || door.introduction || copy.hero.description,
+    ...doorIntroTexts(door),
     ctaLabel: experienceCopy(door.primaryCtaLabel, fallbackCta),
     ctaHref: `/solicitud/${door.primaryForm || door.slug}${ctaSource ? `?ctaSource=${ctaSource}` : ""}`,
     skipTo: DOOR_INFO_ID,
