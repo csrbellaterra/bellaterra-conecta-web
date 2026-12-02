@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PAGE_SEO, pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { draftMode } from "next/headers";
 import { getDoor, getImpactSettings } from "@/lib/content";
@@ -8,14 +9,7 @@ import { getLocalPricePreview } from "@/lib/localPricePreview";
 
 const DOOR_ID = "eventos" as const;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const door = await getDoor(DOOR_ID);
-  if (!door) return {};
-  return {
-    title: door.seo.title,
-    description: door.seo.description,
-  };
-}
+export const metadata: Metadata = pageMetadata(PAGE_SEO[DOOR_ID]);
 
 export default async function EventosPage({ searchParams }: { searchParams: { precios?: string } }) {
   const { isEnabled: preview } = draftMode();

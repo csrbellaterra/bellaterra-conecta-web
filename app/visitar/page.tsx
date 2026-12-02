@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import VisitRequest from "@/components/sections/VisitRequest";
 import { COMMERCIAL_LINKS } from "@/lib/navigation";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/visitar",
   title: "Visitar la finca",
   description: "Solicita una visita a Bellaterra Conecta para tu jornada profesional o tu celebración.",
-};
+});
 
 /**
  * «Visitar la finca»: con ?experiencia=empresas|eventos lleva directamente

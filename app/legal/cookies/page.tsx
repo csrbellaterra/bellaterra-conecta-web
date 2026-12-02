@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import LegalDocument, { LEGAL_OWNER } from "@/components/legal/LegalDocument";
 
-export const metadata: Metadata = {
-  title: "Política de cookies",
-};
+export const metadata: Metadata = pageMetadata({ path: "/legal/cookies", title: "Política de cookies" });
 
 /**
  * Refleja el comportamiento real de la V1: sin cookies analíticas ni

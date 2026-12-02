@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnimatedIn from "@/components/ui/AnimatedIn";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/reservar-pista",
   title: "Reservar pista",
   description:
     "La reserva online de pistas de pickleball en Bellaterra Conecta estará disponible próximamente. Mientras tanto, puedes pedirnos información.",
-};
+  // Página provisional: fuera de los buscadores hasta que exista la reserva online.
+  noindex: true,
+});
 
 /**
  * /reservar-pista (V2) — página provisional y honesta mientras no

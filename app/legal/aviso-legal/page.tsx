@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import LegalDocument, { LEGAL_OWNER, MailLink } from "@/components/legal/LegalDocument";
 
-export const metadata: Metadata = {
-  title: "Aviso legal",
-};
+export const metadata: Metadata = pageMetadata({ path: "/legal/aviso-legal", title: "Aviso legal" });
 
 export default function AvisoLegalPage() {
   return (

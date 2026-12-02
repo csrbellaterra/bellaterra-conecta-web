@@ -1,16 +1,7 @@
 import type { MetadataRoute } from "next";
-import { DOOR_IDS } from "@/lib/content";
+import { SITEMAP_PATHS, SITE_URL } from "@/lib/seo";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
+/** Solo URL canónicas. Sin lastmod, changefreq ni priority: Google ignora los dos últimos y no tenemos fechas fiables para el primero. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/reservar-pista", "/nuestra-historia", "/contacto", "/impacto"];
-  const doorRoutes = DOOR_IDS.map((id) => `/${id}`);
-
-  return [...staticRoutes, ...doorRoutes].map((route) => ({
-    url: `${SITE_URL}${route}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: route === "" ? 1 : 0.7,
-  }));
+  return SITEMAP_PATHS.map((path) => ({ url: path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}` }));
 }

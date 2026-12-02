@@ -7,16 +7,9 @@ import HomeHero from "@/components/sections/home/HomeHero";
 import HomeTwoPortals from "@/components/sections/home/HomeTwoPortals";
 import PlastyImpactBlock from "@/components/sections/PlastyImpactBlock";
 import VisitRequest from "@/components/sections/VisitRequest";
-import { HOME_V2_COPY, HOME_V3_COPY, v2Copy } from "@/lib/homeCopy";
+import { HOME_JSON_LD, PAGE_SEO, pageMetadata } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { isEnabled: preview } = draftMode();
-  const home = await getHomePage(preview);
-  return {
-    title: { absolute: v2Copy(home.seo.title, HOME_V2_COPY.seoTitle) },
-    description: v2Copy(home.seo.description, HOME_V3_COPY.seoDescription),
-  };
-}
+export const metadata: Metadata = pageMetadata(PAGE_SEO.home);
 
 /**
  * Home V3 (reestructuración comercial, 14/11/2026), orientada a conseguir
@@ -34,6 +27,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_JSON_LD).replace(/</g, "\\u003c") }} />
       <Header variant="transparent" mobileSolid />
       <main>
         <HomeHero block={home.hero} />

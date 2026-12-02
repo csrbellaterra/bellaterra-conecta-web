@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
+import { PAGE_SEO, pageMetadata } from "@/lib/seo";
 import { draftMode } from "next/headers";
 import type { ImpactContributor } from "@/types/content";
 import { getImpactContributors, getImpactSettings } from "@/lib/content";
 import ImpactPageTemplate from "@/components/ImpactPageTemplate";
 
-export const metadata: Metadata = {
-  title: "Impacto — Bellaterra Conecta",
-  description:
-    "Cómo cada jornada y cada celebración en Bellaterra Conecta ayuda, a través de PLASTY, a financiar la recuperación y el reciclaje de plástico.",
-};
+export const metadata: Metadata = pageMetadata(PAGE_SEO.impacto);
 
 /** Solo en desarrollo (/impacto?hall=1): huecos rotulados para revisar el diseño del Hall of Fame. Nunca en producción. */
 const HALL_DESIGN_PREVIEW: ImpactContributor[] = [

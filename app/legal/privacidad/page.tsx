@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import LegalDocument, { LEGAL_OWNER, MailLink } from "@/components/legal/LegalDocument";
 
-export const metadata: Metadata = {
-  title: "Política de privacidad",
-};
+export const metadata: Metadata = pageMetadata({ path: "/legal/privacidad", title: "Política de privacidad" });
 
 export default function PrivacidadPage() {
   return (

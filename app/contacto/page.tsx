@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { draftMode } from "next/headers";
 import { getContactPage, getSiteSettings } from "@/lib/content";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ContactIntentRouter from "@/components/sections/contacto/ContactIntentRouter";
 import ContactDetails from "@/components/sections/contacto/ContactDetails";
-import { CONTACT_HERO_HEADLINE } from "@/lib/contactCopy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const contact = await getContactPage();
-  return {
-    title: `${contact.heroHeadline ?? CONTACT_HERO_HEADLINE} — Bellaterra Conecta`,
-    description: contact.heroBody,
-  };
+  return pageMetadata({ path: "/contacto", title: "Contacto", description: contact.heroBody });
 }
 
 /**

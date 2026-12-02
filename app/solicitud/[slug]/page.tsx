@@ -36,6 +36,8 @@ export async function generateMetadata({ params, searchParams }: { params: { slu
   return {
     title: form.seo?.title || form.title,
     description: form.seo?.description || form.introText,
+    // Los formularios se comparten por enlace, pero no deben aparecer en buscadores.
+    robots: { index: false },
   };
 }
 

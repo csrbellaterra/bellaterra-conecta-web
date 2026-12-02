@@ -18,11 +18,11 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: {
-    default: "Bellaterra Conecta — Una finca, diferentes formas de vivirla",
+    default: "Bellaterra Conecta",
     template: "%s — Bellaterra Conecta",
   },
   description:
-    "Finca en Bellaterra, Barcelona, para empresas, eventos, estancias y comunidad.",
+    "Finca en Bellaterra, Barcelona, para jornadas profesionales, eventos y celebraciones.",
   openGraph: {
     type: "website",
     locale: "es_ES",

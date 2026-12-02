@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { draftMode } from "next/headers";
 import { getStoryPage } from "@/lib/content";
 import StoryPageTemplate from "@/components/StoryPageTemplate";
 
 export async function generateMetadata(): Promise<Metadata> {
   const story = await getStoryPage();
-  return {
-    title: story.seo.title,
-    description: story.seo.description,
-  };
+  return pageMetadata({ path: "/nuestra-historia", title: story.seo.title, description: story.seo.description });
 }
 
 export default async function NuestraHistoriaPage() {
