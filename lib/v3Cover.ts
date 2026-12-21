@@ -40,7 +40,7 @@ export const V3_COVERS = {
     lead: "Celebra tu",
     words: ["cumpleaños.", "comida familiar.", "aniversario.", "boda.", "fiesta con amigos."],
     title: "Eventos y celebraciones: celebra tu cumpleaños, comida familiar, aniversario, boda o fiesta con amigos.",
-    description: "Del aperitivo junto a la piscina a una sobremesa sin prisas entre los pinos de Bellaterra.",
+    description: "Del aperitivo junto a la piscina a una sobremesa sin prisas, rodeados de naturaleza, en Bellaterra.",
     media: media("eventos", "Piscina con tumbonas y la barbacoa de obra entre los pinos"),
   },
 } as const;

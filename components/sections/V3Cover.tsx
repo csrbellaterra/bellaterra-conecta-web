@@ -104,10 +104,20 @@ export default function V3Cover({
     for (const [i, text] of [lead, ...words].entries()) {
       const px = size * (i ? 1.04 : 1);
       ctx.font = `${i && !bold ? "italic " : ""}${bold ? "900 " : ""}${px}px ${family}`;
-      widest = Math.max(widest, ctx.measureText(text).width * 1.02 + (bold && i ? px * 0.3 : 0));
+      // En «bold» el titular va en mayúsculas (CSS), que ocupan más: se mide igual.
+      const shown = bold ? text.toLocaleUpperCase("es") : text;
+      widest = Math.max(widest, ctx.measureText(shown).width * 1.04 + (bold && i ? px * 0.3 : 0));
     }
     const room = box.clientWidth;
-    if (widest > room) heading.style.fontSize = `${(size * room) / widest}px`;
+    let current = size;
+    if (widest > room) {
+      current = (size * room) / widest;
+      heading.style.fontSize = `${current}px`;
+    }
+    // Comprobación con el texto real: si algo aún se sale, se reduce lo justo.
+    const left = box.getBoundingClientRect().left;
+    const overflow = Math.max(0, ...Array.from(heading.querySelectorAll("span, i")).map((el) => el.getBoundingClientRect().right - left)) - room;
+    if (overflow > 0.5) heading.style.fontSize = `${(current * room) / (room + overflow)}px`;
   }, [lead, words, bold]);
 
   useLayoutEffect(() => {
