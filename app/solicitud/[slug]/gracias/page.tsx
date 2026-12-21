@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: "Solicitud recibida", robots: { index
 /** Nunca se da por enviado un presupuesto ni por confirmada una visita: solo que la solicitud está registrada. */
 const COPY: Record<CommercialIntent, { title: string; body: string[] }> = {
   presupuesto: {
-    title: "Hemos recibido tu solicitud de presupuesto",
+    title: "Gracias por contarnos tu idea",
     body: [
-      "Gracias por contarnos qué tienes en mente. Revisaremos los datos y te llamaremos personalmente para conocer los detalles y prepararte una orientación de precio.",
+      "Revisaremos los datos y te llamaremos personalmente para conocer los detalles y prepararte una orientación de precio. Todavía no hay ninguna fecha reservada.",
       "Si te encaja, después podremos enseñarte la finca.",
     ],
   },
@@ -31,7 +31,7 @@ export default function GraciasPage({ params, searchParams }: { params: { slug: 
   const copy = COPY[intent];
 
   return (
-    <FormShell experience={params.slug} intent={intent}>
+    <FormShell photoKey={params.slug} backHref={`/${params.slug}`}>
       <FormTracker event="form_confirmation_view" experience={params.slug} intent={intent} />
       <div className="flex flex-col gap-6 pt-4 sm:pt-10">
         <span className="font-sans text-xs uppercase tracking-[0.3em] text-olive">{EXPERIENCE_LABELS[params.slug]}</span>

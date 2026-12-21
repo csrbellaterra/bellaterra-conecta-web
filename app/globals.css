@@ -75,14 +75,27 @@ body {
    clases en vez de inventar un cuarto estilo.
    ============================================ */
 @layer components {
-  .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-pill bg-olive px-7 py-3 font-sans text-sm font-medium tracking-wide text-white transition-colors duration-300 hover:bg-olive-dark;
+  /* Sistema de botones V4 (20/12/2026). Pocos CTA y todos a la misma acción
+     («Cuéntanos tu idea» → ventana de solicitud):
+     - btn-primary: CTA principal sobre fondo claro (oliva, 52 px, negrita).
+     - btn-cta: CTA principal sobre foto o fondo oscuro (salvia, tinte de nuestro oliva).
+     - btn-cta-light: secundario sólido blanco, solo sobre foto (p. ej. portada).
+     - btn-secondary / btn-secondary-light: secundarios discretos, siempre con borde. */
+  .btn-primary,
+  .btn-cta-dark {
+    @apply inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-transparent bg-olive px-7 font-sans text-[17px] font-bold text-white transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-olive-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current;
+  }
+  .btn-cta {
+    @apply inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-transparent bg-[#c9cfa6] px-7 font-sans text-[17px] font-bold text-ink transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-[#dfe2cc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current;
+  }
+  .btn-cta-light {
+    @apply inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-transparent bg-white px-7 font-sans text-[17px] font-bold text-ink transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current;
   }
   .btn-secondary {
-    @apply inline-flex items-center gap-2 rounded-pill border border-white/30 px-6 py-3 font-sans text-sm tracking-wide text-white transition-colors duration-300 hover:bg-white hover:text-olive-dark;
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-white/45 px-6 font-sans text-[15px] font-semibold text-white transition-colors duration-200 hover:border-white hover:bg-white/10;
   }
   .btn-secondary-light {
-    @apply inline-flex items-center gap-2 rounded-pill border border-border px-6 py-3 font-sans text-sm tracking-wide text-text transition-colors duration-300 hover:border-olive hover:text-olive-dark;
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-ink/20 px-6 font-sans text-[15px] font-semibold text-text transition-colors duration-200 hover:border-ink;
   }
   .link-editorial {
     @apply inline-flex w-fit items-center gap-2 font-sans text-sm font-medium text-text underline decoration-olive decoration-2 underline-offset-4 transition-colors duration-300 hover:text-olive;
@@ -130,4 +143,32 @@ body {
     height: auto;
     max-height: 52svh;
   }
+}
+
+/* Portada V3: entrada de cada palabra del titular (ver components/sections/V3Cover.tsx). */
+@keyframes v3word {
+  from { opacity: 0.16; transform: translateY(0.13em); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Estilo V4 (aprobado el 20/12/2026) ----------
+   Titulares en Londrina Solid: h1/h2 en mayúsculas y negrita, h3/h4 en
+   regular. Londrina no tiene cursiva: las clases italic se muestran rectas.
+   Va fuera de @layer y con la clase del body para mandar sobre leading-*
+   de cada sección (igual que en la demo aprobada). */
+.brand-v4 h1,
+.brand-v4 h2 {
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.93;
+  letter-spacing: 0.005em;
+}
+.brand-v4 h3,
+.brand-v4 h4 {
+  font-weight: 400;
+  line-height: 1.05;
+}
+.brand-v4 .italic,
+.brand-v4 i {
+  font-style: normal;
 }

@@ -59,6 +59,17 @@ Sustituye a la V2 en navegación y Home. Objetivo principal de la web: conseguir
 - No inventar USP, servicios de upselling, tarifas, cifras PLASTY ni testimonios; los precios se gestionarán desde Sanity cuando existan. No mostrar fechas de visita como confirmadas.
 - Fases: 1) Home y navegación (hecha); 2) contenido comercial de `/empresas` y `/eventos` con presupuesto/visita; 3) página Impacto PLASTY.
 
+### Estilo V4, páginas de venta y «Cuéntanos tu idea» (20/12/2026, rama v3-portadas, sin publicar)
+
+- **Tipografía**: Londrina Solid (titulares; h1/h2 en mayúsculas) y Hanken Grotesk (texto, menú, botones), ambas de Google Fonts, en `lib/fonts.ts` con las variables de siempre. Reglas de titulares en `.brand-v4` (`app/globals.css`).
+- **Botones**: pocos CTA, visibles, y todos a la misma acción («Cuéntanos tu idea»). `btn-primary` (oliva, fondo claro) y `btn-cta` (salvia `#c9cfa6`, sobre foto u oscuro) para los importantes; `btn-secondary` / `btn-secondary-light` para los secundarios, discretos pero siempre con borde. Sin amarillo: se respeta nuestra paleta.
+- **Portadas**: `components/sections/V3Cover.tsx` (variante «bold» por defecto, `lib/v3Cover.ts`) en Inicio, `/empresas` y `/eventos`. Sin botón de pausa por decisión de dirección: el vídeo se detiene fuera de pantalla y no se carga con «reducir movimiento» ni ahorro de datos. Vídeos fuera de Git (`public/media-v3/`, excluido; en despliegue, `NEXT_PUBLIC_V3_MEDIA_BASE_URL`).
+- **Páginas de venta por pasos** (estructura inspirada en bananaultras.com): `components/SalesPageTemplate.tsx` con textos en `lib/salesCopy.ts` y `lib/commercialCopy.ts`. Sin sección de urgencia ni escasez inventadas. `CommercialDoorTemplate` se conserva sin usar.
+- **Solicitud en ventana**: `components/forms/ApplyDialog.tsx` (montado en `app/layout.tsx`) abre cualquier enlace a `/contacto`: una pregunta por pantalla, mismas preguntas (`buildCommercialForm`) y mismos campos en Leads. `/contacto` sigue como página para enlaces directos; `/visitar` y `/solicitud/<slug>` redirigen allí.
+- Testimonios autorizados en `lib/testimonials.ts` (Levi's, Alexandra, Antonio). No presentar Levi's como dos empresas ni como declaración oficial; sin logotipo.
+- En desarrollo, `/api/forms/submit` es un simulador: no escribe en Leads salvo `FORMS_REAL_SUBMIT=1`.
+- Lo que sigue sobre «Portadas comerciales» y CTA dobles queda sustituido cuando esta rama se publique.
+
 ### Portadas comerciales (2/12/2026)
 
 `/empresas` y `/eventos` abren con una portada de una sola imagen, scroll natural y los dos CTA visibles en la primera pantalla: «Visitar la finca» (`/visitar?experiencia=<slug>`) y «Solicitar presupuesto orientativo» (`/solicitud/<slug>?ctaSource=presupuesto`). No volver a poner un recorrido obligatorio por scroll antes del contenido comercial.

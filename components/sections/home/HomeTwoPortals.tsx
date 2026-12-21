@@ -51,17 +51,18 @@ export default function HomeTwoPortals() {
                   {/* El degradado pertenece al bloque de texto: cubre siempre todo el texto (WCAG AA sobre la foto más clara)
                       y se desvanece en el margen superior, sea cual sea el alto del panel o el número de líneas. */}
                   <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 bg-[linear-gradient(to_top,rgba(20,19,15,0.88)_0%,rgba(20,19,15,0.62)_calc(100%-8rem),rgba(20,19,15,0.42)_calc(100%-5rem),rgba(20,19,15,0.15)_calc(100%-2rem),rgba(20,19,15,0)_100%)] p-6 pt-32 sm:p-8 sm:pt-32 lg:p-10 lg:pt-32 xl:p-12 xl:pt-32">
-                    <span className="font-sans text-xs uppercase tracking-[0.3em] text-white">{portal.title}</span>
+                    <span className="w-fit rounded-full border border-white/45 bg-white/10 px-4 py-1.5 font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm sm:text-[14px]">{portal.title}</span>
                     <h3 className="max-w-[17ch] font-serif text-[2.1rem] leading-[1.08] text-white sm:text-[2.6rem] lg:text-[clamp(2.2rem,3vw,3.1rem)]">
                       {portal.statement}
                     </h3>
                     <p className="max-w-sm font-sans text-[15px] leading-relaxed text-white/95">{portal.detail}</p>
-                    <span className="mt-2 inline-flex items-center gap-3 font-sans text-xs font-medium uppercase tracking-[0.22em] text-white">
+                    <span className="btn-cta mt-2 w-fit gap-3 pr-2.5">
                       {portal.ctaLabel}
-                      <span
-                        aria-hidden
-                        className="block h-px w-8 bg-white/80 transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/portal:w-16 group-focus-within/portal:w-16"
-                      />
+                      <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-[#c9cfa6] transition-transform duration-300 group-hover/portal:rotate-45">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
+                        </svg>
+                      </span>
                     </span>
                   </div>
                 </Link>

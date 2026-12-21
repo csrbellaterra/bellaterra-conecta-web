@@ -1,24 +1,46 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+
 /**
- * «Volver arriba», al empezar el pie de página: aparece justo donde termina el
- * recorrido y nunca flota sobre los CTA ni los formularios. Es un ancla nativa
- * (sin JavaScript): el desplazamiento suave y su desactivación con
- * prefers-reduced-motion ya están en globals.css (html { scroll-behavior }).
+ * Volver arriba flotante (V4, 20/12/2026): un círculo con una flecha, fijo
+ * abajo a la derecha, que aparece al bajar más de media pantalla y se oculta
+ * cerca del inicio. Así, en cualquier punto (sobre todo en el teléfono) se
+ * vuelve arriba con un toque, donde están la cabecera y el CTA.
+ * Es un ancla nativa («#top» lleva al inicio del documento); el
+ * desplazamiento suave y su desactivación con «reducir movimiento» están en
+ * globals.css.
  */
 export default function BackToTop() {
+  const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.6);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  if (pathname?.startsWith("/studio")) return null;
+
   return (
     <a
       href="#top"
-      className="group inline-flex shrink-0 items-center gap-3 rounded-pill font-sans text-sm text-muted transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive"
+      aria-label="Volver arriba"
+      title="Volver arriba"
+      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible}
+      className={cn(
+        "fixed bottom-[max(18px,calc(env(safe-area-inset-bottom)+12px))] right-4 z-40 flex h-[52px] w-[52px] items-center justify-center rounded-full border-2 border-ink bg-[#c9cfa6] text-ink shadow-[3px_4px_0_#14130f] hover:bg-[#dfe2cc] transition-[opacity,transform] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink sm:right-6 sm:bottom-6",
+        visible ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+      )}
     >
-      <span className="max-sm:sr-only">Volver arriba</span>
-      <span
-        aria-hidden
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-olive/50 text-olive-dark transition-colors group-hover:border-olive group-hover:bg-olive group-hover:text-white"
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7" />
-        </svg>
-      </span>
+      <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 15l6-6 6 6" />
+      </svg>
     </a>
   );
 }

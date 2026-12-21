@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { fontSans, fontSerif } from "@/lib/fonts";
+import { ApplyProvider } from "@/components/forms/ApplyDialog";
+import BackToTop from "@/components/ui/BackToTop";
 import "./globals.css";
 
 /**
@@ -33,7 +35,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${fontSerif.variable} ${fontSans.variable}`}>
-      <body className="bg-background font-sans text-text antialiased">{children}</body>
+      <body className="brand-v4 bg-background font-sans text-text antialiased">
+        <ApplyProvider>{children}</ApplyProvider>
+        <BackToTop />
+      </body>
     </html>
   );
 }

@@ -30,6 +30,8 @@ export type CommercialPage = {
   secondaryCta: string;
   value: { eyebrow: string; title: string; paragraphs: string[]; photo: CommercialPhoto };
   /** Las dos modalidades de contratación; `preference` preselecciona la respuesta del formulario. */
+  /** Las dos maneras de organizarlo, en texto corrido dentro de «Servicios opcionales» (19/12, B y C). */
+  ways: string;
   modes: { title: string; photo: CommercialPhoto; items: { title: string; audience: string; body: string; ctaLabel: string; preference: "reservar_espacio" | "experiencia_medida" }[] };
   formats: { title: string; intro?: string; items: { title: string; body: string }[]; note?: string; photo: CommercialPhoto };
   spaces: { title: string; intro: string; items: { title: string; body: string; photo: CommercialPhoto }[] };
@@ -78,8 +80,8 @@ const P = {
   alexandra: { url: "/images/fase1/alexandra.jpg", alt: "Terraza preparada para una celebración, con manteles rojos, sombrillas y globos" },
 } satisfies Record<string, CommercialPhoto>;
 
-const PRICE_CTA = "Solicitar presupuesto orientativo";
-const VISIT_CTA = "Visitar la finca";
+const PRICE_CTA = "Cuéntanos tu idea";
+const VISIT_CTA = "Cuéntanos tu idea";
 const HOURS = "De 09:00 a 20:00 h. La música y los equipos de sonido terminan, como máximo, a las 19:30 h.";
 const DURATION = "Modalidades de 4 y 8 horas, con acceso 30 minutos antes para los preparativos básicos. Más antelación u horas adicionales, a consultar y presupuestar antes.";
 const CATERING_NOTE = "Elegid cómo organizar la comida: traed vuestra comida y bebida, contratad un catering externo o dejad que coordinemos una propuesta con nuestros colaboradores, que se presupuesta aparte.";
@@ -117,6 +119,7 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
     formSlug: "empresas",
     primaryCta: VISIT_CTA,
     secondaryCta: PRICE_CTA,
+    ways: "Podéis reservar los espacios que hayamos acordado y organizar el día a vuestro aire. Si preferís delegar, definimos el programa juntos y os presupuestamos los servicios que necesitéis.",
     value: {
       eyebrow: "Jornadas profesionales",
       title: "Salir de la oficina para trabajar, comer y pasar tiempo en equipo.",
@@ -158,24 +161,23 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
     },
     spaces: {
       title: "Los espacios de la jornada",
-      intro: "La modalidad Bellaterra Meeting incluye sala interior, cocina, terraza y zona chill-out.",
+      intro: "Trabajad dentro, haced las pausas fuera y, si queréis, alargad el día al aire libre.",
       items: [
-        { title: "Sala interior y cocina", body: "Doble altura y luz natural para trabajar, presentar o sentarse a comer todos juntos. Con pantalla, conexión HDMI, wifi, cámara para videollamadas, micrófono, altavoz y pizarra con soporte para papelógrafo.", photo: P.comedorMontado },
-        { title: "Terraza y zona chill-out", body: "Para las pausas, el café y las conversaciones que continúan fuera de la sala.", photo: P.terrazaPausa },
-        { title: "Jardín y exterior", body: "Si son centrales en vuestro programa, la modalidad Evento Bellaterra Conecta añade el jardín, la piscina en temporada y la barbacoa.", photo: P.aireLibre },
-        { title: "Pistas de pickleball", body: PICKLEBALL_BODY, photo: P.pickleballActividad },
+        { title: "Sala de trabajo", body: "Doble altura y luz natural para trabajar o presentar. Con pantalla, conexión HDMI, wifi, cámara para videollamadas, micrófono, altavoz y pizarra con soporte para papelógrafo.", photo: P.sala },
+        { title: "Terraza y zona chill-out", body: "Para las pausas, el café y las conversaciones que continúan fuera de la sala, con vistas al Vallès.", photo: P.terrazaPausa },
+        { title: "Jardín y exterior", body: "Según la propuesta, podéis ampliar la jornada con jardín, piscina en temporada y barbacoa.", photo: P.aireLibre },
       ],
     },
     customization: {
       title: "Servicios opcionales",
       body: "Añadid solo lo que necesitéis, según disponibilidad y propuesta.",
       items: [
-        { title: "Coffee break" },
-        { title: "Comidas y catering", body: "Coordinamos una propuesta con nuestros colaboradores, presupuestada aparte." },
-        { title: "Pickleball", body: PICKLEBALL_BODY },
-        { title: "Otras actividades" },
-        { title: "Fotografía y vídeo" },
-        { title: "Más horas o más antelación", body: "Según disponibilidad, consultadas y presupuestadas antes." },
+        { title: "Pausa para café", body: "Un descanso entre sesiones, con horario y servicio a concretar." },
+        { title: "Comida y catering", body: "Coordinación presupuestada aparte." },
+        { title: "Experiencia de pickleball", body: PICKLEBALL_BODY },
+        { title: "Otras actividades", body: "Las valoramos según el tiempo y el grupo." },
+        { title: "Fotografía y vídeo", body: "Acordamos qué momentos cubrir." },
+        { title: "Horas extra y tiempo de montaje", body: "Bajo consulta previa." },
       ],
       note: CATERING_NOTE,
     },
@@ -214,12 +216,8 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
       title: "Preguntas frecuentes",
       items: [
         { q: "¿Podemos venir solo para una reunión?", a: "Sí. Una reunión o una formación con pausa para café es uno de los formatos. Indicadnos la fecha orientativa, el horario y cuántas personas seréis." },
-        { q: "¿Podemos reservar solo el espacio?", a: "Sí. Podéis reservar el espacio y organizar la jornada por vuestra cuenta, o pedirnos ayuda para diseñar el programa y coordinar los servicios que queráis delegar." },
-        { q: "¿Cuántas personas podemos venir?", a: "Depende del montaje: 12–14 personas en mesa conjunta, 16–20 con mesas en U, 45 en formato teatro y 40 en comida sentada. En los exteriores, hasta 70 personas. Con el número aproximado de asistentes os diremos qué configuración encaja." },
         { q: "¿Cómo se calcula el precio?", a: "Depende de la modalidad, el día, la duración de 4 u 8 horas y los servicios que añadáis. La propuesta detalla el alquiler, los extras, la aportación PLASTY y el total con IVA." },
-        { q: "¿Se puede contratar la comida?", a: "Podéis traer vuestra comida y bebida, contratar un catering externo por vuestra cuenta o pedirnos que coordinemos una propuesta con nuestros colaboradores, que se presupuesta aparte." },
-        { q: "¿Qué pasa si llueve?", a: RAIN },
-        BOOKING_FAQ,
+                BOOKING_FAQ,
         CANCEL_FAQ,
         { q: "¿Podemos visitar la finca antes?", a: "Sí, y os lo recomendamos. En la visita veréis los espacios y podremos ajustar la propuesta. El día y la hora los acordamos con vosotros." },
       ],
@@ -236,6 +234,7 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
     formSlug: "eventos",
     primaryCta: VISIT_CTA,
     secondaryCta: PRICE_CTA,
+    ways: "Podéis reservar el espacio y traer a vuestros proveedores, o dejar que os ayudemos a organizar la celebración: acordamos el alcance y el presupuesto de cada servicio antes de contratarlo.",
     value: {
       eyebrow: "Eventos y celebraciones",
       title: "Celebrad a vuestra manera.",
@@ -243,7 +242,7 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
         "Lo que queda de una celebración es haber tenido cerca a los vuestros, sin prisas, y una sobremesa que nadie quiere terminar.",
         "En esta casa familiar de los años sesenta podéis recibir a los invitados en el jardín, compartir mesa en la terraza o preparar la celebración en el salón. Os ayudamos a elegir el montaje según la fecha, el número de invitados y lo que tengáis en mente.",
       ],
-      photo: P.ceremonia,
+      photo: P.banquete,
     },
     modes: {
       title: "Dos maneras de preparar vuestra celebración",
@@ -277,11 +276,11 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
     },
     spaces: {
       title: "Espacios y configuraciones",
-      intro: "La modalidad Evento Bellaterra Conecta incluye salón, cocina, terraza, chill-out, jardín y zona exterior. La propuesta concreta qué espacios se utilizan y con qué montaje.",
+      intro: "Os ayudamos a elegir los espacios y el montaje según la fecha, el número de invitados y vuestra idea.",
       items: [
-        { title: "Salón y cocina", body: "Para celebrar en el interior, con comida sentada cómoda hasta 40 personas en 5 mesas de 8, o preparar una alternativa cubierta.", photo: P.comedorMontado },
+        { title: "Salón y cocina", body: "Para celebrar en el interior, con comida sentada cómoda hasta 40 personas en 5 mesas de 8. Cocina incluida, disponible para preparar vuestra comida o para uso del catering contratado.", photo: P.comedorMontado },
         { title: "Terraza y chill-out", body: "Para recibir a los invitados, compartir mesa al aire libre y alargar la sobremesa.", photo: P.terraza },
-        { title: "Jardín y zona exterior", body: "Para el aperitivo, la ceremonia o los momentos que piden espacio y aire libre, hasta 70 personas según el formato.", photo: P.exterior },
+        { title: "Jardín y zona exterior", body: "Para el aperitivo, la ceremonia o los momentos que piden espacio y aire libre, hasta 70 personas según el formato.", photo: P.ceremonia },
         { title: "Piscina y barbacoa", body: "Piscina en temporada y barbacoa con utensilios básicos; el grupo trae los alimentos y el combustible. Confirmamos los usos disponibles para vuestra fecha al preparar la propuesta.", photo: P.piscina },
       ],
     },
@@ -290,11 +289,11 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
       body: "Preparad el encuentro a vuestro gusto, según disponibilidad y presupuesto.",
       items: [
         { title: "Catering coordinado", body: "Una propuesta con nuestros colaboradores, presupuestada aparte." },
-        { title: "Paella o fideuá" },
-        { title: "Pickleball", body: PICKLEBALL_BODY },
-        { title: "Carpas", body: "Con coste adicional y según disponibilidad. No son una cobertura permanente." },
-        { title: "Fotografía y vídeo" },
-        { title: "Más tiempo para decorar", body: "Más antelación para montar o decorar, contratada antes y según disponibilidad." },
+        { title: "Paella o fideuá", body: "A propuesta de nuestros colaboradores." },
+        { title: "Fotografía y vídeo", body: "Para los momentos que queráis recordar." },
+        { title: "Experiencia de pickleball", body: PICKLEBALL_BODY },
+        { title: "Tiempo adicional de montaje y decoración", body: "Contratado antes y según disponibilidad." },
+        { title: "Carpas", body: "Con coste adicional y según disponibilidad." },
       ],
       note: CATERING_NOTE,
     },
@@ -355,13 +354,9 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
       title: "Preguntas frecuentes",
       items: [
         { q: "¿Cuántas personas pueden venir?", a: "En los exteriores, hasta 70 personas según el formato. En el interior, 40 personas cómodas en comida sentada (5 mesas de 8). Con el número aproximado de invitados os diremos qué configuración encaja y qué alternativa cubierta sería viable." },
-        { q: "¿Podemos reservar solo el espacio?", a: "Sí. Podéis reservar el espacio y organizar la celebración por vuestra cuenta, o pedirnos ayuda para diseñar el programa y coordinar los servicios que queráis delegar." },
         { q: "¿Cuánto tiempo podemos reservar?", a: "Trabajamos con modalidades de 4 y 8 horas, con acceso 30 minutos antes para los preparativos básicos. Si necesitáis más tiempo para decorar o montar, se contrata antes y según disponibilidad." },
         { q: "¿Cómo se calcula el precio?", a: "Depende de la modalidad, el día, la duración y los servicios que queráis añadir. En la propuesta detallamos el alquiler, los extras, la aportación PLASTY y el total con IVA." },
-        { q: "¿Podemos contratar comida?", a: "Podéis traer vuestra comida y bebida, contratar un catering externo por vuestra cuenta o pedirnos que coordinemos una propuesta con nuestros colaboradores (catering, paella o fideuá), que se presupuesta aparte." },
-        { q: "¿Qué pasa si llueve?", a: RAIN },
-        { q: "¿Cuál es el horario habitual?", a: "De 09:00 a 20:00 h. La música y los equipos de sonido terminan como máximo a las 19:30 h. La propuesta recoge la franja concreta de vuestra reserva." },
-        BOOKING_FAQ,
+                BOOKING_FAQ,
         CANCEL_FAQ,
       ],
     },

@@ -14,14 +14,21 @@ import type { FormDoc, FormQuestion } from "@/types/content";
 
 export type CommercialExperience = "empresas" | "eventos";
 export type CommercialIntent = "presupuesto" | "visita";
+/** Formularios que viven en el código: las dos experiencias y la consulta general de /contacto. */
+export type CodeFormSlug = CommercialExperience | "consulta";
 
 export const COMMERCIAL_SLUGS: CommercialExperience[] = ["empresas", "eventos"];
 export const isCommercialSlug = (slug: string): slug is CommercialExperience => (COMMERCIAL_SLUGS as string[]).includes(slug);
+export const isCodeFormSlug = (slug: string): slug is CodeFormSlug => slug === "consulta" || isCommercialSlug(slug);
 export const normalizeIntent = (value?: string): CommercialIntent => (value === "visita" ? "visita" : "presupuesto");
 
-export const EXPERIENCE_LABELS: Record<CommercialExperience, string> = {
+/** Pregunta del formulario único (D-21) que decide la intención: visita o primero una orientación de precio. */
+export const INTENT_QUESTION_ID = "intencion";
+
+export const EXPERIENCE_LABELS: Record<CodeFormSlug, string> = {
   empresas: "Jornadas profesionales",
   eventos: "Eventos y celebraciones",
+  consulta: "Otra consulta",
 };
 export const INTENT_LABELS: Record<CommercialIntent, string> = {
   presupuesto: "Presupuesto orientativo",
@@ -30,12 +37,13 @@ export const INTENT_LABELS: Record<CommercialIntent, string> = {
 
 const opts = (list: [string, string][]) => list.map(([value, label]) => ({ value, label }));
 const q = (question: Omit<FormQuestion, "required"> & { required?: boolean }): FormQuestion => ({ required: false, width: "full", ...question });
-const onlyFor = (intent: CommercialIntent) => ({ dependsOnQuestionId: "ctaSource", condition: "equals" as const, value: intent });
+const onlyIfVisit = { dependsOnQuestionId: INTENT_QUESTION_ID, condition: "equals" as const, value: "visita" };
 
+/** Los valores internos se conservan (hoja Leads); solo cambian las etiquetas. */
 const TYPES: Record<CommercialExperience, [string, string][]> = {
   empresas: [
     ["reunion_formacion", "Reunión o formación"],
-    ["manana_equipo_comida", "Mañana de equipo con comida"],
+    ["manana_equipo_comida", "Media jornada con comida"],
     ["jornada_completa", "Jornada completa"],
     ["otro", "Otro formato"],
   ],
@@ -43,40 +51,55 @@ const TYPES: Record<CommercialExperience, [string, string][]> = {
     ["cumpleanos_encuentro", "Cumpleaños o encuentro"],
     ["celebracion_familiar", "Celebración familiar"],
     ["boda", "Boda"],
+    ["celebracion_empresa", "Celebración de empresa"],
     ["otro", "Otra celebración"],
   ],
 };
 
-const SERVICES: Record<CommercialExperience, [string, string][]> = {
-  empresas: [
-    ["coffee_break", "Coffee break"],
-    ["comida_catering", "Comida o catering"],
-    ["pickleball", "Pickleball"],
-    ["actividades", "Otras actividades"],
-    ["foto_video", "Fotografía y vídeo"],
-  ],
-  eventos: [
-    ["catering", "Catering coordinado"],
-    ["paella_fideua", "Paella o fideuá"],
-    ["pickleball", "Pickleball"],
-    ["carpas", "Carpas"],
-    ["foto_video", "Fotografía y vídeo"],
-    ["mas_tiempo", "Más tiempo para decorar"],
-  ],
-};
-
-const BUDGET: [string, string][] = [
-  ["hasta_500", "Hasta 500 €"],
-  ["500_1000", "500 – 1.000 €"],
-  ["1000_2000", "1.000 – 2.000 €"],
-  ["mas_2000", "Más de 2.000 €"],
-  ["no_se", "Todavía no lo sé"],
+const contactQuestions = (step: number, withCompany: boolean): FormQuestion[] => [
+  q({ id: "nombre", type: "shortText", step, label: "Nombre y apellidos", required: true }),
+  ...(withCompany ? [q({ id: "empresa", type: "shortText", step, label: "Empresa", helpText: "Opcional." })] : []),
+  q({ id: "email", type: "email", step, width: "half", label: "Email", required: true }),
+  q({ id: "telefono", type: "phone", step, width: "half", label: "Teléfono", placeholder: "Para llamarte y avanzar", required: true }),
 ];
 
-export function buildCommercialForm(experience: CommercialExperience): FormDoc {
+/**
+ * Formulario único «Cuéntanos tu idea» (D-21, 20/12/2026). Dos pasos:
+ * la idea (formato, fecha, personas, duración y qué prefieres hacer
+ * primero) y el contacto. La orientación de precio no exige visita.
+ */
+export function buildCommercialForm(experience: CodeFormSlug): FormDoc {
+  if (experience === "consulta") {
+    return {
+      slug: "consulta",
+      title: EXPERIENCE_LABELS.consulta,
+      active: true,
+      submitLabel: "Enviar consulta",
+      questions: [
+        q({
+          id: "motivo",
+          type: "singleChoice",
+          step: 1,
+          label: "Motivo de la consulta",
+          required: true,
+          options: opts([
+            ["informacion", "Información general"],
+            ["accesibilidad", "Accesibilidad"],
+            ["colaboracion", "Colaboración"],
+            ["otro", "Otro motivo"],
+          ]),
+        }),
+        q({ id: "mensaje", type: "longText", step: 1, label: "Tu consulta", required: true }),
+        ...contactQuestions(1, false),
+      ],
+      successTitle: "Gracias por escribirnos",
+      successText: "Hemos recibido tu consulta y te responderemos lo antes posible.",
+    };
+  }
+
   const isCompany = experience === "empresas";
   const questions: FormQuestion[] = [
-    // Paso 1 · El encuentro
+    // Paso 1 · La idea
     q({ id: "tipo_encuentro", type: "singleChoice", step: 1, label: isCompany ? "¿Qué tipo de jornada tenéis en mente?" : "¿Qué queréis celebrar?", required: true, options: opts(TYPES[experience]) }),
     q({ id: "fecha", type: "shortText", step: 1, label: "Fecha aproximada", placeholder: "Ej.: un viernes de marzo", unknownLabel: "Todavía no lo sé", required: true }),
     q({
@@ -106,34 +129,28 @@ export function buildCommercialForm(experience: CommercialExperience): FormDoc {
       ]),
     }),
     q({
-      id: "preferencia",
+      id: INTENT_QUESTION_ID,
       type: "singleChoice",
       step: 1,
-      label: "¿Cómo os gustaría organizarlo?",
+      label: "¿Qué prefieres hacer primero?",
+      required: true,
       options: opts([
-        ["reservar_espacio", "Reservar el espacio"],
-        ["experiencia_medida", "Experiencia a medida"],
-        ["valorando", "Todavía no lo hemos decidido"],
+        ["visita", "Visitar la finca"],
+        ["presupuesto", "Recibir primero una orientación de precio"],
       ]),
     }),
-    // Paso 2 · Detalles
-    q({ id: "servicios", type: "multiSelect", step: 2, label: "Servicios adicionales que os interesan", helpText: "Opcional. Puedes marcar varios.", options: opts(SERVICES[experience]) }),
-    q({ id: "presupuesto", type: "select", step: 2, label: "Presupuesto aproximado", helpText: "Opcional. Nos ayuda a proponer lo que mejor encaja.", options: opts(BUDGET) }),
     q({
       id: "fecha_visita",
       type: "shortText",
-      step: 2,
-      label: "¿Qué días u horarios os vendrían bien para la visita?",
-      placeholder: "Ej.: martes o jueves por la tarde",
-      helpText: "Es orientativo: te llamaremos para acordarla según disponibilidad.",
-      conditionalLogic: onlyFor("visita"),
+      step: 1,
+      label: "¿Cuándo te vendría bien venir?",
+      placeholder: "Ej.: entre semana por la tarde",
+      helpText: "Opcional y orientativo: te llamaremos para acordarlo.",
+      conditionalLogic: onlyIfVisit,
     }),
-    q({ id: "mensaje", type: "longText", step: 2, label: "Comentarios o necesidades especiales", placeholder: "Programa, accesibilidad, alergias, lo que quieras contarnos…" }),
-    // Paso 3 · Contacto
-    q({ id: "nombre", type: "shortText", step: 3, label: "Nombre y apellidos", required: true }),
-    ...(isCompany ? [q({ id: "empresa", type: "shortText", step: 3, label: "Empresa" })] : []),
-    q({ id: "email", type: "email", step: 3, width: "half", label: "Email", required: true }),
-    q({ id: "telefono", type: "phone", step: 3, width: "half", label: "Teléfono", placeholder: "Para llamarte y avanzar", required: true }),
+    // Paso 2 · Contacto
+    ...contactQuestions(2, isCompany),
+    q({ id: "mensaje", type: "longText", step: 2, label: "Comentarios", placeholder: "Programa, accesibilidad, alergias, lo que quieras contarnos…" }),
   ];
 
   return {
@@ -143,9 +160,8 @@ export function buildCommercialForm(experience: CommercialExperience): FormDoc {
     submitLabel: "Enviar solicitud",
     questions,
     steps: [
-      { step: 1, title: isCompany ? "La jornada" : "La celebración" },
-      { step: 2, title: "Detalles" },
-      { step: 3, title: "Contacto" },
+      { step: 1, title: "Tu idea" },
+      { step: 2, title: "Contacto" },
     ],
   };
 }

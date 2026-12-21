@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/content";
-import BackToTop from "@/components/ui/BackToTop";
 import Container from "@/components/ui/Container";
 import MotionPreferenceToggle from "@/components/ui/MotionPreferenceToggle";
 import { v3FooterLinks } from "@/lib/navigation";
@@ -19,7 +18,6 @@ export default async function Footer() {
       <Container className="flex flex-col gap-12 py-16 sm:py-20">
         <div className="flex items-center justify-between gap-4">
           <p className="max-w-lg font-serif text-3xl leading-tight text-text sm:text-4xl">{settings.footerMessage}</p>
-          <BackToTop />
         </div>
 
         <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:justify-between sm:gap-16">

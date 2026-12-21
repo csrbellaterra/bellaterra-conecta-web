@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import { VISIBLE_NAV_LINKS, visitHref } from "@/lib/navigation";
+import { CONTACT_CTA_LABEL, VISIBLE_NAV_LINKS, visitHref } from "@/lib/navigation";
 import MobileNav from "@/components/ui/MobileNav";
 import type { SanityImage } from "@/types/content";
 
@@ -84,7 +84,7 @@ export default function HeaderChrome({
           )}
         />
       ) : null}
-      <div className="mx-auto flex w-full max-w-content items-center justify-between gap-6 px-5 py-3 sm:px-8 lg:px-12">
+      <div className="mx-auto flex w-full max-w-content items-center justify-between gap-6 px-5 py-3 sm:px-8 sm:py-4 lg:px-12">
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Bellaterra Conecta — inicio">
           {logo ? (
             <Image
@@ -92,7 +92,7 @@ export default function HeaderChrome({
               alt={logo.alt || siteTitle}
               width={400}
               height={289}
-              className={cn("h-12 w-auto transition-[filter] duration-300 sm:h-14 xl:h-16", !showSolidChrome ? (mobileSolid ? "sm:brightness-0 sm:invert" : "brightness-0 invert") : "")}
+              className={cn("h-14 w-auto transition-[filter] duration-300 sm:h-16 xl:h-[76px]", !showSolidChrome ? (mobileSolid ? "sm:brightness-0 sm:invert" : "brightness-0 invert") : "")}
               priority
             />
           ) : (
@@ -103,13 +103,13 @@ export default function HeaderChrome({
 
         <div className="flex items-center gap-4 xl:gap-8">
           <nav aria-label="Navegación principal" className="hidden xl:block">
-            <ul className="flex items-center gap-7">
+            <ul className="flex items-center gap-9">
               {VISIBLE_NAV_LINKS.map((link) => (
                 <li key={link.url}>
                   <Link
                     href={link.url}
                     className={cn(
-                      "whitespace-nowrap font-sans text-[12.5px] uppercase tracking-[0.1em] transition-colors",
+                      "whitespace-nowrap font-sans text-[18px] font-semibold transition-colors",
                       showSolidChrome ? "text-muted hover:text-text" : "text-white/90 hover:text-white [text-shadow:0_1px_12px_rgba(20,19,15,0.5)]"
                     )}
                   >
@@ -122,9 +122,13 @@ export default function HeaderChrome({
 
           <Link
             href={visit}
-            className="hidden whitespace-nowrap rounded-pill bg-olive px-5 py-2.5 font-sans text-[13px] font-medium tracking-wide text-white transition-colors hover:bg-olive-dark sm:inline-flex"
+            className={cn(
+              "hidden h-[52px] items-center whitespace-nowrap rounded-full px-7 font-sans text-[17px] font-bold transition-colors sm:inline-flex",
+              // Sobre la portada, salvia (como el CTA de la portada); con la cabecera sólida, oliva.
+              showSolidChrome ? "bg-olive text-white hover:bg-olive-dark" : "bg-[#c9cfa6] text-ink hover:bg-[#dfe2cc]"
+            )}
           >
-            Visitar la finca
+            {CONTACT_CTA_LABEL}
           </Link>
 
           <MobileNav dark={!showSolidChrome} darkFromSm={mobileSolid} visitHref={visit} />

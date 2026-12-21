@@ -217,14 +217,13 @@ export default function FormRenderer({
   const openedAt = useRef<number>(Date.now());
   const started = useRef(false);
   const topRef = useRef<HTMLDivElement>(null);
-  const firstRender = useRef(true);
+  const lastStep = useRef(0);
 
   // Al cambiar de paso, el formulario vuelve a su inicio (en móvil, con el teclado cerrado, la pregunta queda visible).
+  // Se compara con el paso anterior (y no con un «primer render»), para que el doble efecto de desarrollo no desplace la página al abrirla.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (lastStep.current === stepIndex) return;
+    lastStep.current = stepIndex;
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [stepIndex]);
 
@@ -385,7 +384,8 @@ export default function FormRenderer({
       if (analytics) trackFormEvent("form_submit_success", analytics);
 
       if (successHref) {
-        router.push(successHref);
+        // «{id}» en la URL de confirmación se sustituye por la respuesta (ej. la intención elegida en el formulario único).
+        router.push(successHref.replace(/\{(\w+)\}/g, (_, id: string) => encodeURIComponent(String(answers[id] ?? ""))));
         return;
       }
       setStatus("success");

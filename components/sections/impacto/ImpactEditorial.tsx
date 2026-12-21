@@ -39,7 +39,7 @@ const STEPS = [
 export function ImpactHow() {
   const meta = PHASE1_IMAGES[HOW_PHOTO];
   return (
-    <section aria-labelledby="impacto-como-title" className="bg-background py-20 sm:py-28">
+    <section id="como-funciona" aria-labelledby="impacto-como-title" className="scroll-mt-20 bg-background py-20 sm:py-28">
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <AnimatedIn className="lg:col-span-5">
           <div className="relative aspect-[4/5] overflow-hidden bg-surface">
@@ -218,8 +218,8 @@ export function ImpactClosing() {
           <p className="max-w-md font-sans text-base leading-relaxed text-muted sm:text-lg">
             Una jornada con vuestro equipo o una celebración con los vuestros. Venid a conocer los espacios y os contamos cómo funciona.
           </p>
-          <Link href="/visitar" className="btn-primary mt-2 w-fit">
-            Visitar la finca <span aria-hidden>→</span>
+          <Link href="/contacto" className="btn-primary mt-2 w-fit">
+            Cuéntanos tu idea <span aria-hidden>↗</span>
           </Link>
         </AnimatedIn>
         <ul className="border-b border-border lg:col-span-6">

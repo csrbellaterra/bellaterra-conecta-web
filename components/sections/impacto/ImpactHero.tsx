@@ -34,10 +34,11 @@ export default function ImpactHero({ impact }: { impact: ImpactSettings }) {
   const media = mediaFieldFromV2(impact.heroMedia);
 
   return (
-    <section className="relative flex h-[80vh] min-h-[520px] w-full items-end overflow-hidden bg-ink">
+    <section className="relative flex h-[100svh] min-h-[560px] w-full items-end overflow-hidden bg-ink">
       <Media media={media} alt={impact.heroHeadline ?? "Impacto"} priority sizes="100vw" className="brightness-[0.8]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/15 to-transparent" />
-      <Container className="relative z-10 flex flex-col gap-4 pb-20 sm:pb-24">
+      {/* Velo de legibilidad (como las portadas V3): arriba para la cabecera, abajo a la izquierda para el texto. */}
+      <div className="absolute inset-0 [background:linear-gradient(to_bottom,rgba(8,18,11,.5),rgba(8,15,12,0)_26%,rgba(6,14,9,.25)_60%,rgba(6,14,9,.7)),radial-gradient(ellipse_80%_75%_at_0%_85%,rgba(5,16,10,.72),rgba(5,17,9,.35)_55%,transparent_100%)]" />
+      <Container className="relative z-10 flex flex-col gap-4 pb-16 sm:pb-20">
         {impact.heroEyebrow ? (
           <HeroReveal>
             <span className="font-sans text-xs uppercase tracking-[0.3em] text-white/75">{impact.heroEyebrow}</span>
@@ -50,9 +51,17 @@ export default function ImpactHero({ impact }: { impact: ImpactSettings }) {
         </HeroReveal>
         {impact.heroBody ? (
           <HeroReveal delay={0.2}>
-            <p className="max-w-xl font-sans text-base leading-relaxed text-white/85 sm:text-lg">{impact.heroBody}</p>
+            <p className="max-w-xl font-sans text-[17px] font-medium leading-relaxed text-white [text-shadow:0_1px_8px_rgba(5,18,11,0.45)] sm:text-[19px]">{impact.heroBody}</p>
           </HeroReveal>
         ) : null}
+        <HeroReveal delay={0.3}>
+          <a href="#como-funciona" className="btn-cta mt-3 w-fit">
+            Cómo funciona
+            <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" />
+            </svg>
+          </a>
+        </HeroReveal>
       </Container>
     </section>
   );

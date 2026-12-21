@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { draftMode } from "next/headers";
 
 import Container from "@/components/ui/Container";
 import FormRenderer from "@/components/forms/FormRenderer";
 import { getEvent, getForm, getUpcomingEvents } from "@/lib/content";
-import CommercialFormPage from "@/components/forms/CommercialFormPage";
 import { COMMERCIAL_INTRO, isCommercialSlug, normalizeIntent } from "@/lib/forms/commercialForm";
 
 /**
@@ -49,9 +48,10 @@ export default async function SolicitudPage({
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
   // V3: Jornadas profesionales y Eventos y celebraciones usan el formulario comercial del código.
+  // D-21: las URL antiguas llevan al formulario único con la experiencia y la preferencia ya marcadas.
   if (isCommercialSlug(params.slug)) {
     const ctaSource = typeof searchParams.ctaSource === "string" ? searchParams.ctaSource : undefined;
-    return <CommercialFormPage experience={params.slug} intent={normalizeIntent(ctaSource)} />;
+    redirect(`/contacto?experiencia=${params.slug}&intencion=${normalizeIntent(ctaSource)}`);
   }
 
   const { isEnabled: preview } = draftMode();

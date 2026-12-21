@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { AirtableConfigError, createAirtableSubmission, type SubmissionRecord } from "@/lib/forms/airtable";
-import { buildCommercialForm, EXPERIENCE_LABELS, INTENT_LABELS, isCommercialSlug, normalizeIntent } from "@/lib/forms/commercialForm";
+import { buildCommercialForm, EXPERIENCE_LABELS, INTENT_LABELS, INTENT_QUESTION_ID, isCodeFormSlug, isCommercialSlug, normalizeIntent, type CodeFormSlug } from "@/lib/forms/commercialForm";
 import { createSheetsLead, isSheetsConfigured, type LeadPayload } from "@/lib/forms/sheets";
 import { checkRateLimit } from "@/lib/forms/rateLimit";
 import { getForm } from "@/lib/content";
@@ -72,6 +72,9 @@ const submitSchema = z.object({
   /** Milisegundos desde que se abrió el formulario (antispam básico). */
   elapsedMs: z.number().optional(),
 });
+
+/** Simulador de desarrollo: identificadores ya recibidos (un reintento con el mismo id no cuenta dos filas). */
+const simulatedIds = new Set<string>();
 
 /** Por debajo de este tiempo, el envío se anota en el log como posible automatizado (nunca se descarta). */
 const MIN_FILL_MS = 2500;
@@ -250,12 +253,18 @@ export async function POST(request: NextRequest) {
   // rechaza el envío (evita que alguien reproduzca una petición a un
   // slug borrado/desactivado).
   const commercial = isCommercialSlug(data.formSlug);
-  const form = commercial ? buildCommercialForm(data.formSlug as "empresas" | "eventos") : await getForm(data.formSlug);
+  const codeForm = isCodeFormSlug(data.formSlug);
+  const form = codeForm ? buildCommercialForm(data.formSlug as CodeFormSlug) : await getForm(data.formSlug);
   if (!form || form.active === false) {
     return NextResponse.json({ ok: false, error: "Este formulario ya no está disponible." }, { status: 404 });
   }
 
-  if (commercial) data.tracking.ctaSource = normalizeIntent(data.tracking.ctaSource);
+  // Formulario único (D-21): la intención la elige la persona en el propio formulario.
+  if (commercial) {
+    const chosen = data.answers.find((a) => a.questionId === INTENT_QUESTION_ID)?.answer;
+    data.tracking.ctaSource = normalizeIntent(typeof chosen === "string" && chosen ? chosen : data.tracking.ctaSource);
+  }
+  if (data.formSlug === "consulta") data.tracking.ctaSource = "consulta";
   const validationErrors = validateAnswersAgainstForm(form.questions, data.answers, data.tracking.ctaSource);
   if (validationErrors.length > 0) {
     console.error("[api/forms/submit] Validación server-side falló:", validationErrors);
@@ -312,6 +321,18 @@ export async function POST(request: NextRequest) {
       { status: 502 }
     );
 
+  // Simulador (20/12/2026): en desarrollo nunca se escribe en la hoja Leads ni
+  // se envía el aviso por correo, salvo FORMS_REAL_SUBMIT=1. El registro
+  // muestra lo que llegaría a Leads, sin datos personales. Producción no cambia.
+  if (process.env.NODE_ENV === "development" && process.env.FORMS_REAL_SUBMIT !== "1") {
+    const lead = buildLead(form.questions, data, submissionId, createdAt, commercial);
+    const { name, email, phone, company, message, answersJson, sourceUrl, ...safe } = lead;
+    void [name, email, phone, company, message, answersJson, sourceUrl];
+    simulatedIds.add(submissionId);
+    console.info(`[api/forms/submit] SIMULADOR · fila que llegaría a Leads (${simulatedIds.size} distintas en esta sesión):`, JSON.stringify(safe));
+    return NextResponse.json({ ok: true, submissionId, intent: data.tracking.ctaSource, simulated: true });
+  }
+
   // Google Sheets es el destino de todas las solicitudes nuevas, sin respaldo
   // silencioso: si falla, el usuario ve el error y reintenta con el mismo
   // submissionId (el Apps Script no duplica filas con un ID ya registrado).
@@ -330,7 +351,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Sin Sheets configurado, los formularios comerciales no tienen otro destino.
-  if (commercial) {
+  if (codeForm) {
     console.error(`[api/forms/submit] Solicitud ${submissionId} NO guardada: Google Sheets no está configurado.`);
     return failed();
   }
@@ -376,13 +397,13 @@ function buildLead(
     createdAt,
     formSlug: data.formSlug,
     formTitle: data.formTitle,
-    experience: commercial ? EXPERIENCE_LABELS[data.formSlug as "empresas" | "eventos"] : data.formTitle || data.formSlug,
-    intent: commercial ? INTENT_LABELS[normalizeIntent(intent)] : intent || "Contacto",
+    experience: isCodeFormSlug(data.formSlug) ? EXPERIENCE_LABELS[data.formSlug] : data.formTitle || data.formSlug,
+    intent: commercial ? INTENT_LABELS[normalizeIntent(intent)] : data.formSlug === "consulta" ? "Consulta general" : intent || "Contacto",
     name: findAnswerByAliases(data.answers, FIELD_ALIASES.name),
     company: findAnswerByAliases(data.answers, FIELD_ALIASES.company),
     email: findAnswerByAliases(data.answers, FIELD_ALIASES.email),
     phone: findAnswerByAliases(data.answers, FIELD_ALIASES.phone),
-    meetingType: pick("tipo_encuentro"),
+    meetingType: pick("tipo_encuentro") ?? pick("motivo"),
     approxDate: data.tracking.eventDate || findAnswerByAliases(data.answers, FIELD_ALIASES.eventDate),
     people: pick("num_personas") ?? findAnswerByAliases(data.answers, FIELD_ALIASES.peopleCount),
     duration: pick("duracion") ?? pick("horario_duracion"),

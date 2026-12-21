@@ -1,6 +1,6 @@
 /**
  * Navegación V3 (reestructuración comercial, 14/11/2026): dos experiencias
- * comerciales, Impacto PLASTY, Galería y el CTA «Visitar la finca».
+ * comerciales, Impacto PLASTY, Galería y el CTA «Cuéntanos tu idea» (D-21).
  *
  * Estancias, Comunidad, Pickleball y Reservar pista salen de la navegación
  * y de los enlaces comerciales, pero sus páginas, su código y sus datos en
@@ -23,17 +23,22 @@ export const MAIN_NAV_LINKS = [
 /** Lo que renderizan el Header (escritorio) y el menú móvil. */
 export const VISIBLE_NAV_LINKS = MAIN_NAV_LINKS;
 
-/** Página que abre la solicitud de visita (ver app/visitar/page.tsx). */
+/** Entrada única de contacto «Cuéntanos tu idea» (D-21). */
+export const CONTACT_PATH = "/contacto";
+export const CONTACT_CTA_LABEL = "Cuéntanos tu idea";
+/** @deprecated URL anterior a D-21: redirige a CONTACT_PATH. */
 export const VISIT_PATH = "/visitar";
 
 /**
- * Destino de «Visitar la finca» desde una página: dentro de una
- * experiencia comercial conserva el contexto; en el resto, el selector.
+ * Destino de «Cuéntanos tu idea» desde una página: dentro de una
+ * experiencia comercial la deja preseleccionada en el formulario.
  */
-export function visitHref(pathname: string | null): string {
+export function ideaHref(pathname: string | null): string {
   const commercial = COMMERCIAL_LINKS.find((link) => pathname === link.url || pathname?.startsWith(`${link.url}/`));
-  return commercial ? `${VISIT_PATH}?experiencia=${commercial.formSlug}` : VISIT_PATH;
+  return commercial ? `${CONTACT_PATH}?experiencia=${commercial.formSlug}` : CONTACT_PATH;
 }
+/** @deprecated Alias de ideaHref. */
+export const visitHref = ideaHref;
 
 /** Rutas que ya no se enlazan desde la web comercial. */
 const RETIRED_URLS = new Set(["/estancias", "/comunidad", "/pickleball", "/reservar-pista", "/experiencias"]);
@@ -42,8 +47,6 @@ const FOOTER_LINKS = [
   ...COMMERCIAL_LINKS,
   { label: "Impacto PLASTY", url: "/impacto" },
   { label: "Galería", url: "/galeria" },
-  // En /empresas y /eventos los demás CTA llevan al formulario: este es su único enlace a la página de visita.
-  { label: "Visitar la finca", url: "/visitar" },
   { label: "Nuestra historia", url: "/nuestra-historia" },
   { label: "Contacto", url: "/contacto" },
 ];

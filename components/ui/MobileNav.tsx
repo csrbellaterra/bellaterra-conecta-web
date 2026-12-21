@@ -109,7 +109,7 @@ export default function MobileNav({ dark = false, darkFromSm = false, visitHref 
                 </ul>
               </nav>
               <Link href={visitHref} onClick={close} className="btn-primary">
-                Visitar la finca <span aria-hidden>→</span>
+                Cuéntanos tu idea <span aria-hidden>↗</span>
               </Link>
             </div>
           </motion.div>

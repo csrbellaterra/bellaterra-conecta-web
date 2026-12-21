@@ -10,11 +10,10 @@ import AnimatedIn from "@/components/ui/AnimatedIn";
  * lo desarrolla /impacto.
  */
 export default function StoryFinalCta({ story }: { story: StoryPage }) {
-  const baseUrl = story.finalCtaForm ? `/solicitud/${story.finalCtaForm}` : story.finalCtaUrl || "/solicitud/general";
-  // ctaSource identifica este CTA como proveniente de Nuestra Historia — viaja
-  // como parámetro de URL y FormRenderer lo adjunta al envío igual que
-  // eventId/eventTitle/eventDate (ver components/forms/FormRenderer.tsx).
-  const ctaUrl = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}ctaSource=historia-visita`;
+  // V4 (20/12/2026): todos los CTA importantes llevan a la misma acción,
+  // «Cuéntanos tu idea» (ventana de solicitud), con la visita como intención.
+  // Los campos finalCtaForm / finalCtaUrl de Sanity se conservan pero ya no se usan.
+  const ctaUrl = "/contacto?intencion=visita";
 
   return (
     <section className="bg-surface py-20 sm:py-28">
@@ -26,9 +25,9 @@ export default function StoryFinalCta({ story }: { story: StoryPage }) {
           {story.finalCtaBody ? <p className="max-w-md font-sans text-base text-muted">{story.finalCtaBody}</p> : null}
           <Link
             href={ctaUrl}
-            className="mt-2 inline-flex items-center gap-2 rounded-pill bg-olive px-7 py-3 font-sans text-sm font-medium tracking-wide text-white transition-colors hover:bg-olive-dark"
+            className="btn-primary mt-2"
           >
-            {story.finalCtaLabel || "VEN A CONOCERNOS"} <span aria-hidden>→</span>
+            Cuéntanos tu idea
           </Link>
         </AnimatedIn>
       </Container>
