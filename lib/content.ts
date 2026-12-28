@@ -178,6 +178,8 @@ export async function getImpactSettings(preview = false): Promise<ImpactSettings
     impactUpdatedAt: data.impactUpdatedAt ?? seedImpactSettings.impactUpdatedAt,
     impactMethodology: data.impactMethodology ?? seedImpactSettings.impactMethodology,
     impactMethodologyUrl: data.impactMethodologyUrl ?? seedImpactSettings.impactMethodologyUrl,
+    impactPeriod: data.impactPeriod || undefined,
+    certificates: data.certificates ?? [],
     heroEyebrow: data.heroEyebrow || seedImpactSettings.heroEyebrow,
     heroHeadline: data.heroHeadline || seedImpactSettings.heroHeadline,
     heroBody: data.heroBody || seedImpactSettings.heroBody,

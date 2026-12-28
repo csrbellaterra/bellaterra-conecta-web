@@ -3,7 +3,7 @@ import Container from "@/components/ui/Container";
 import AnimatedIn from "@/components/ui/AnimatedIn";
 
 /**
- * Timeline editorial opcional (ej. 1967 / Hoy / Mañana) — solo se
+ * Timeline editorial opcional (ej. 1964 / Hoy / Mañana) — solo se
  * renderiza si `timelineEnabled` está activo y hay items cargados
  * desde Sanity. No inventa fechas: si no hay contenido, no se monta
  * (ver StoryPageTemplate).

@@ -14,7 +14,8 @@ export default function Review({
   dark = false,
   className,
 }: {
-  quote: string;
+  /** Varias frases sueltas de la misma reseña: cada una en su línea y con sus comillas. */
+  quote: string | readonly string[];
   author: string;
   role: string;
   experience?: string;
@@ -40,7 +41,11 @@ export default function Review({
         <Stars className={dark ? "text-[#c9cfa6]" : "text-olive"} />
         {experience ? <span className={cn("font-sans text-[12px] font-bold uppercase tracking-[0.14em]", dark ? "text-white/60" : "text-olive")}>{experience}</span> : null}
       </div>
-      <blockquote className="font-sans text-[19px] font-semibold leading-[1.45] sm:text-[22px]">«{quote}»</blockquote>
+      <blockquote className="font-sans text-[19px] font-semibold leading-[1.45] sm:text-[22px]">
+        {(typeof quote === "string" ? [quote] : quote).map((q) => (
+          <p key={q} className="mt-2 first:mt-0">«{q}»</p>
+        ))}
+      </blockquote>
       <figcaption className="flex items-center gap-3">
         <span aria-hidden className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-sans text-[15px] font-bold", dark ? "bg-[#c9cfa6] text-ink" : "bg-olive-dark text-white")}>
           {initials}

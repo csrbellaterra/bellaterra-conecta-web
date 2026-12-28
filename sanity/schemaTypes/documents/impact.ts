@@ -82,6 +82,36 @@ export default defineType({
       group: "legacy",
     }),
 
+    defineField({
+      name: "impactPeriod",
+      title: "Periodo que cubren las cifras",
+      type: "string",
+      description: "Ej. \"Mayo – diciembre de 2026\". Se muestra sobre las cifras de /impacto.",
+      hidden: ({ document }) => !document?.impactEnabled,
+      group: "legacy",
+    }),
+    defineField({
+      name: "certificates",
+      title: "Certificados",
+      description: "Solo certificados definitivos. La sección «Resultados y certificados» aparece en /impacto al añadir el primero.",
+      type: "array",
+      group: "counter",
+      of: [
+        {
+          type: "object",
+          name: "impactCertificate",
+          fields: [
+            defineField({ name: "year", title: "Año", type: "number", validation: (Rule) => Rule.required().integer() }),
+            defineField({ name: "period", title: "Periodo cubierto", type: "string", validation: (Rule) => Rule.required() }),
+            defineField({ name: "kg", title: "Kilos acreditados", type: "number", validation: (Rule) => Rule.required().positive() }),
+            defineField({ name: "date", title: "Fecha del certificado", type: "date" }),
+            defineField({ name: "file", title: "Certificado (PDF)", type: "file", validation: (Rule) => Rule.required() }),
+          ],
+          preview: { select: { title: "year", subtitle: "period" }, prepare: ({ title, subtitle }) => ({ title: String(title ?? "Certificado"), subtitle }) },
+        },
+      ],
+    }),
+
     defineField({ name: "heroEyebrow", title: "Texto superior del hero", type: "string", initialValue: "NUESTRO IMPACTO", group: "hero" }),
     defineField({
       name: "heroHeadline",

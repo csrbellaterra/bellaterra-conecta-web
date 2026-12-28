@@ -3,6 +3,7 @@ import AnimatedIn from "@/components/ui/AnimatedIn";
 import { HOME_TESTIMONIALS } from "@/lib/testimonials";
 import { cn } from "@/lib/utils";
 import Review from "@/components/ui/Review";
+import { GoogleReviewsBand } from "@/components/sections/home/GoogleReviews";
 
 /**
  * Voces reales tras las dos experiencias (Home V3): una frase de cada
@@ -13,8 +14,10 @@ export default function HomeTestimonials() {
   return (
     <section aria-labelledby="voces-title" className="bg-background py-20 sm:py-28">
       <div className="mx-auto w-full max-w-content px-5 sm:px-8 lg:px-12">
+        <AnimatedIn className="mb-14 sm:mb-20">
+          <GoogleReviewsBand />
+        </AnimatedIn>
         <AnimatedIn className="mb-12 flex flex-col gap-3 sm:mb-16">
-          <span className="font-sans text-xs uppercase tracking-[0.3em] text-olive">Voces reales</span>
           <h2 id="voces-title" className="max-w-3xl font-serif text-4xl leading-tight text-text sm:text-5xl">
             Lo que cuentan quienes ya han venido
           </h2>
@@ -33,6 +36,7 @@ export default function HomeTestimonials() {
                   height={item.photo.height}
                   loading="lazy"
                   decoding="async"
+                  style={{ objectPosition: item.photo.position }}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </div>

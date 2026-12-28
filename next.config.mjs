@@ -18,14 +18,17 @@ const nextConfig = {
   },
   // V2: /nuestra-historia ya existe como página funcional (Fase 4B,
   // StoryPageTemplate) y verificada — /la-finca (documento `page`
-  // antiguo, sin tocar) redirige de forma permanente a la nueva URL.
+  // antiguo, sin tocar) redirige de forma permanente a la URL vigente.
   async redirects() {
     return [
       {
         source: "/la-finca",
-        destination: "/nuestra-historia",
+        destination: "/sobre-nosotros",
         permanent: true,
       },
+      // 27/12/2026: historia y galería se unen en «Sobre nosotros».
+      { source: "/nuestra-historia", destination: "/sobre-nosotros", permanent: true },
+      { source: "/galeria", destination: "/sobre-nosotros#galeria", permanent: true },
     ];
   },
 };

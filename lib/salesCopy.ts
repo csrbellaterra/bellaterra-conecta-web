@@ -1,5 +1,5 @@
 import type { CommercialPhoto } from "@/lib/commercialCopy";
-import { LEVIS_CASE } from "@/lib/testimonials";
+import { ALEXANDRA_CASE, LEVIS_CASE } from "@/lib/testimonials";
 
 /**
  * Textos de las páginas de venta por pasos (V4, aprobada el 20/12/2026).
@@ -10,7 +10,10 @@ import { LEVIS_CASE } from "@/lib/testimonials";
 
 type Lines = readonly [string, string];
 
-export type SalesTestimonial = { quote: string; author: string; role: string };
+type ProofPhoto = { url: string; srcSet?: string; alt: string; position?: string };
+
+/** Con `photo`, cada testimonio se muestra junto a la suya. */
+export type SalesTestimonial = { quote: string | readonly string[]; author: string; role: string; photo?: ProofPhoto };
 
 export type SalesCopy = {
   picture: { eyebrow: string; title: Lines; paragraphs: readonly string[] };
@@ -19,13 +22,15 @@ export type SalesCopy = {
   creds: { eyebrow: string; title: Lines; badges: readonly string[] };
   spaces: { eyebrow: string; title: Lines };
   after: { eyebrow: string; title: Lines; items: readonly { title: string; body: string }[] };
-  proof: { eyebrow: string; title: Lines; testimonials: readonly SalesTestimonial[]; photo: { url: string; srcSet?: string; alt: string } };
+  proof: { eyebrow: string; title: Lines; testimonials: readonly SalesTestimonial[]; photo: ProofPhoto };
   offer: { eyebrow: string; title: Lines; intro: string };
   promise: { eyebrow: string; title: Lines; items: readonly string[] };
   apply: { eyebrow: string; title: Lines; bullets: readonly string[]; button: string };
   ps: string;
   more: { title: Lines; body: string; link: { label: string; url: string }; photo: CommercialPhoto };
 };
+
+const ANTONIO_PHOTO: ProofPhoto = { url: "/images/fase1/antonio-grupo.jpg", alt: "Familiares y amigos de Antonio reunidos en el jardín durante la celebración de sus 60 años" };
 
 const PLASTY_LINE = "Las aportaciones PLASTY ayudan a financiar la recuperación y el reciclaje de plástico.";
 
@@ -155,10 +160,10 @@ export const SALES_COPY: Record<"empresas" | "eventos", SalesCopy> = {
       eyebrow: "Celebraciones reales",
       title: ["Lo que", "cuentan."],
       testimonials: [
-        { quote: "Siempre proponiendo actividades y sugerencias para hacer del evento algo inolvidable... como así fue.", author: "Antonio Martínez", role: "Celebración de los 60 años" },
-        { quote: "Superó nuestras expectativas y estamos seguros de que volveremos.", author: "Alexandra M.", role: "Celebración para 60 personas" },
+        { quote: "Siempre proponiendo actividades y sugerencias para hacer del evento algo inolvidable... como así fue.", author: "Antonio Martínez", role: "Celebración de los 60 años", photo: ANTONIO_PHOTO },
+        { quote: ALEXANDRA_CASE.longQuote, author: ALEXANDRA_CASE.author, role: ALEXANDRA_CASE.role, photo: ALEXANDRA_CASE.photo },
       ],
-      photo: { url: "/images/fase1/antonio-grupo.jpg", alt: "Familiares y amigos de Antonio reunidos en el jardín durante la celebración de sus 60 años" },
+      photo: ANTONIO_PHOTO,
     },
     offer: { eyebrow: "Lo que incluye", title: ["Qué", "tenéis."], intro: "Un espacio privado para vuestra celebración y los servicios que decidáis añadir." },
     promise: PROMISE,

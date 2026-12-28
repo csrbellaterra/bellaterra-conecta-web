@@ -46,7 +46,7 @@ export default function PlastyImpactBlock({ impact, heading, body }: { impact: I
               <span className="font-serif text-5xl leading-none">
                 <CountUp value={kg} suffix=" kg" />
               </span>
-              <span className="mt-2 font-sans text-xs uppercase tracking-[0.2em] text-background/70">aportados a la recuperación de plástico</span>
+              <span className="mt-2 font-sans text-xs uppercase tracking-[0.2em] text-background/70">asociados a las aportaciones registradas</span>
             </p>
           ) : null}
           <Link href="/impacto" className="btn-secondary whitespace-nowrap">

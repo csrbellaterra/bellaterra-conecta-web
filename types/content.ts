@@ -285,12 +285,17 @@ export type DoorImpactItem = {
   percentage?: number;
 };
 
+export type ImpactCertificate = { year: number; period: string; kg: number; date?: string; fileUrl: string };
+
 export type ImpactSettings = {
   impactEnabled: boolean;
   impactKg?: number;
   impactUpdatedAt?: string;
   impactMethodology?: string;
   impactMethodologyUrl?: string;
+  /** Periodo que cubren las cifras, p. ej. «Mayo – octubre de 2026». */
+  impactPeriod?: string;
+  certificates?: ImpactCertificate[];
   /** ---------- Fase 5 (aditivo, opcional) ---------- */
   heroEyebrow?: string;
   heroHeadline?: string;

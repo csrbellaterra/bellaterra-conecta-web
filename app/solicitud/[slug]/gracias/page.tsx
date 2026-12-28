@@ -45,7 +45,7 @@ export default function GraciasPage({ params, searchParams }: { params: { slug: 
           <Link href={`/${params.slug}`} className="btn-primary w-fit">
             Volver a {EXPERIENCE_LABELS[params.slug]} <span aria-hidden>→</span>
           </Link>
-          <Link href="/galeria" className="btn-secondary-light w-fit">
+          <Link href="/sobre-nosotros#galeria" className="btn-secondary-light w-fit">
             Ver la galería
           </Link>
         </div>

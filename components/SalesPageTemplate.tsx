@@ -186,19 +186,33 @@ export default function SalesPageTemplate({
 
         {/* 8 · Prueba social */}
         <Band tone="dark" id="testimonios">
-          <Container className="grid items-center gap-12 lg:grid-cols-2">
-            <AnimatedIn className="flex flex-col gap-8">
-              <Heading eyebrow={S.proof.eyebrow} lines={S.proof.title} dark />
-              {S.proof.testimonials.map((c) => (
-                <Review key={c.author} quote={c.quote} author={c.author} role={c.role} dark />
+          {S.proof.testimonials.every((c) => c.photo) ? (
+            <Container className="flex flex-col gap-12">
+              <AnimatedIn>
+                <Heading eyebrow={S.proof.eyebrow} lines={S.proof.title} dark />
+              </AnimatedIn>
+              {S.proof.testimonials.map((c, i) => (
+                <AnimatedIn key={c.author} className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
+                  <ProofImage photo={c.photo!} className={i % 2 === 1 ? "lg:order-2" : undefined} />
+                  <Review quote={c.quote} author={c.author} role={c.role} dark />
+                </AnimatedIn>
               ))}
-            </AnimatedIn>
-            <AnimatedIn delay={0.1}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={S.proof.photo.url} srcSet={S.proof.photo.srcSet} sizes="(min-width: 1024px) 50vw, 100vw" alt={S.proof.photo.alt} loading="lazy" className="aspect-[4/5] w-full rounded-[22px] object-cover sm:aspect-[4/3]" />
-            </AnimatedIn>
-            <ToApply dark className="lg:col-span-2" />
-          </Container>
+              <ToApply dark />
+            </Container>
+          ) : (
+            <Container className="grid items-center gap-12 lg:grid-cols-2">
+              <AnimatedIn className="flex flex-col gap-8">
+                <Heading eyebrow={S.proof.eyebrow} lines={S.proof.title} dark />
+                {S.proof.testimonials.map((c) => (
+                  <Review key={c.author} quote={c.quote} author={c.author} role={c.role} dark />
+                ))}
+              </AnimatedIn>
+              <AnimatedIn delay={0.1}>
+                <ProofImage photo={S.proof.photo} />
+              </AnimatedIn>
+              <ToApply dark className="lg:col-span-2" />
+            </Container>
+          )}
         </Band>
 
         {/* 9 · Lo que incluye */}
@@ -340,6 +354,21 @@ function Band({ tone, tight, id, children }: { tone: keyof typeof TONES; tight?:
     <section id={id} className={cn(TONES[tone], tight ? "py-16 sm:py-20" : "py-20 sm:py-28", "scroll-mt-20 sm:scroll-mt-24")}>
       {children}
     </section>
+  );
+}
+
+function ProofImage({ photo, className }: { photo: { url: string; srcSet?: string; alt: string; position?: string }; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photo.url}
+      srcSet={photo.srcSet}
+      sizes="(min-width: 1024px) 50vw, 100vw"
+      alt={photo.alt}
+      loading="lazy"
+      style={{ objectPosition: photo.position }}
+      className={cn("aspect-[4/5] w-full rounded-[22px] object-cover sm:aspect-[4/3]", className)}
+    />
   );
 }
 

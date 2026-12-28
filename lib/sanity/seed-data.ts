@@ -411,10 +411,10 @@ export const storyPage: StoryPage = {
   heroMedia: { mediaType: "image", image: img("/images/general/aerea-hero.jpg", "Vista aérea de la finca Bellaterra Conecta") },
   heroEyebrow: "NUESTRA HISTORIA",
   heroHeadline: "Una finca familiar.\nUna nueva forma de conectar.",
-  heroDetail: "1967 — Bellaterra",
+  heroDetail: "1964 — Bellaterra",
   originTitle: "De dónde venimos",
   originBody:
-    "Bellaterra Conecta nace en una finca familiar construida en 1967. Somos la primera generación que ha decidido abrirla a nuevas experiencias y darle un propósito adaptado al presente.",
+    "Bellaterra Conecta nace en una finca familiar construida en 1964. Somos la primera generación que ha decidido abrirla a nuevas experiencias y darle un propósito adaptado al presente.",
   originMedia: { mediaType: "image", image: img("/images/general/general-1.jpg", "La finca de Bellaterra Conecta") },
   identityBody:
     "En un mismo lugar conviven deporte, celebraciones, empresa, alojamiento y nuevas conexiones profesionales. Cada experiencia tiene su propia identidad, pero todas forman parte de Bellaterra Conecta.",
@@ -437,7 +437,7 @@ export const storyPage: StoryPage = {
   finalCtaUrl: "/solicitud/general",
   seo: {
     title: "Nuestra Historia — Bellaterra Conecta",
-    description: "Una finca familiar construida en 1967, hoy abierta a nuevas experiencias. De dónde venimos y hacia dónde vamos.",
+    description: "Una finca familiar construida en 1964, hoy abierta a nuevas experiencias. De dónde venimos y hacia dónde vamos.",
   },
 };
 
@@ -465,9 +465,9 @@ export const staticPages: Record<string, Page> = {
       {
         _type: "textSection",
         eyebrow: "De dónde venimos",
-        heading: "Una finca familiar construida en 1967",
+        heading: "Una finca familiar construida en 1964",
         body:
-          "Bellaterra Conecta nace en una finca familiar construida en 1967. Después de décadas de uso privado, la primera generación de la familia ha decidido abrirla a nuevas experiencias y darle un propósito adaptado al presente. Esta transformación parte de algo que ya existe: una casa, jardines, espacios interiores y exteriores, piscina, zona de barbacoa, habitaciones, gimnasio y tres pistas de pickleball.",
+          "Bellaterra Conecta nace en una finca familiar construida en 1964. Después de décadas de uso privado, la primera generación de la familia ha decidido abrirla a nuevas experiencias y darle un propósito adaptado al presente. Esta transformación parte de algo que ya existe: una casa, jardines, espacios interiores y exteriores, piscina, zona de barbacoa, habitaciones, gimnasio y tres pistas de pickleball.",
       },
       {
         _type: "textSection",
@@ -479,7 +479,7 @@ export const staticPages: Record<string, Page> = {
     ],
     seo: {
       title: "La finca — Bellaterra Conecta",
-      description: "Una finca familiar de Bellaterra construida en 1967, hoy abierta a cinco formas de vivirla.",
+      description: "Una finca familiar de Bellaterra construida en 1964, hoy abierta a cinco formas de vivirla.",
     },
   },
   contacto: {

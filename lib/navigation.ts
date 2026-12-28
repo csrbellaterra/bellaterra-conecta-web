@@ -1,12 +1,11 @@
 /**
  * Navegación V3 (reestructuración comercial, 14/11/2026): dos experiencias
- * comerciales, Impacto PLASTY, Galería y el CTA «Cuéntanos tu idea» (D-21).
+ * comerciales, Impacto PLASTY, Sobre nosotros (historia y galería) y el CTA «Cuéntanos tu idea» (D-21).
  *
  * Estancias, Comunidad, Pickleball y Reservar pista salen de la navegación
  * y de los enlaces comerciales, pero sus páginas, su código y sus datos en
  * Sanity/Airtable siguen existiendo (las URLs antiguas no se rompen
- * mientras se decide su tratamiento). Nuestra historia y Contacto quedan
- * en el pie.
+ * mientras se decide su tratamiento). Contacto queda en el pie.
  */
 
 export const COMMERCIAL_LINKS = [
@@ -17,7 +16,7 @@ export const COMMERCIAL_LINKS = [
 export const MAIN_NAV_LINKS = [
   ...COMMERCIAL_LINKS,
   { label: "Impacto PLASTY", url: "/impacto" },
-  { label: "Galería", url: "/galeria" },
+  { label: "Sobre nosotros", url: "/sobre-nosotros" },
 ] as const;
 
 /** Lo que renderizan el Header (escritorio) y el menú móvil. */
@@ -41,13 +40,12 @@ export function ideaHref(pathname: string | null): string {
 export const visitHref = ideaHref;
 
 /** Rutas que ya no se enlazan desde la web comercial. */
-const RETIRED_URLS = new Set(["/estancias", "/comunidad", "/pickleball", "/reservar-pista", "/experiencias"]);
+const RETIRED_URLS = new Set(["/estancias", "/comunidad", "/pickleball", "/reservar-pista", "/experiencias", "/galeria", "/nuestra-historia"]);
 
 const FOOTER_LINKS = [
   ...COMMERCIAL_LINKS,
   { label: "Impacto PLASTY", url: "/impacto" },
-  { label: "Galería", url: "/galeria" },
-  { label: "Nuestra historia", url: "/nuestra-historia" },
+  { label: "Sobre nosotros", url: "/sobre-nosotros" },
   { label: "Contacto", url: "/contacto" },
 ];
 

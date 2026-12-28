@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LEGAL_OWNER } from "@/lib/legal";
+import { GOOGLE_REVIEWS } from "@/lib/googleReviews";
 
 /**
  * SEO técnico mínimo de la V1 (02/12/2026). Títulos y descripciones de las
@@ -22,31 +23,31 @@ export const OG_IMAGES = {
 export const PAGE_SEO = {
   home: {
     path: "/",
-    title: "Bellaterra Conecta | Finca para empresas y celebraciones",
+    title: "Bellaterra Conecta | Finca para eventos y empresas, Barcelona",
     description:
-      "Bellaterra Conecta es una finca privada en Bellaterra, cerca de Barcelona, para jornadas profesionales, reuniones de empresa y celebraciones. Descubre nuestros espacios y ven a visitarnos.",
+      "Bellaterra Conecta es una finca privada en Bellaterra, a unos 20 minutos de Barcelona, para jornadas de empresa y celebraciones de hasta 70 personas. Ven a verla.",
     image: OG_IMAGES.finca,
     absoluteTitle: true,
   },
   empresas: {
     path: "/empresas",
-    title: "Jornadas profesionales en Bellaterra, Barcelona",
+    title: "Finca para reuniones y team building cerca de Barcelona",
     description:
-      "Reuniones, formaciones y jornadas de equipo en una finca de Bellaterra, fuera de la oficina. Sala equipada, terraza y comida compartida. Pide una orientación de precio.",
+      "Reuniones, formaciones y team building en una finca privada de Bellaterra: sala equipada, terraza con vistas, comida y pistas de pickleball. Cuéntanos tu idea.",
     image: OG_IMAGES.jornadas,
   },
   eventos: {
     path: "/eventos",
-    title: "Finca para eventos y celebraciones en Bellaterra",
+    title: "Finca con piscina para celebraciones cerca de Barcelona",
     description:
-      "Celebra cumpleaños, aniversarios y encuentros familiares en una finca de Bellaterra, Barcelona, con jardín, terraza y espacios interiores. Solicita presupuesto o visita.",
+      "Celebra cumpleaños, aniversarios, comuniones o una boda íntima en una finca de Bellaterra con jardín, piscina y barbacoa. Hasta 70 personas al aire libre.",
     image: OG_IMAGES.eventos,
   },
-  galeria: {
-    path: "/galeria",
-    title: "Galería: fotos de la finca y sus encuentros",
+  sobreNosotros: {
+    path: "/sobre-nosotros",
+    title: "Sobre nosotros: la finca familiar y sus fotos",
     description:
-      "Fotografías reales de Bellaterra Conecta: los interiores, la terraza, el jardín y la piscina, y cómo se preparan para jornadas de empresa y celebraciones.",
+      "Quiénes somos: una finca familiar de 1964 en Bellaterra, cerca de Barcelona, abierta a empresas y celebraciones. Nuestra historia, CSR Bellaterra y fotos reales de la casa.",
     image: OG_IMAGES.finca,
   },
   impacto: {
@@ -89,11 +90,12 @@ export function pageMetadata({ path, title, description, image = OG_IMAGES.finca
 }
 
 /** Páginas públicas que se envían a Google. Formularios, legales y páginas fuera de la navegación V3 no se incluyen. */
-export const SITEMAP_PATHS = ["/", "/empresas", "/eventos", "/galeria", "/impacto", "/nuestra-historia", "/visitar", "/contacto"];
+export const SITEMAP_PATHS = ["/", "/empresas", "/eventos", "/impacto", "/sobre-nosotros", "/contacto"];
 
 /**
  * Datos estructurados de la Home. Solo información ya publicada y verificable:
- * sin horarios de apertura, teléfono, valoraciones, precios ni coordenadas.
+ * sin horarios de apertura, teléfono, valoraciones, precios ni coordenadas
+ * (Google no admite que un negocio marque sus propias reseñas).
  * Dirección confirmada el 02/12/2026 como dirección física de la finca (coincide
  * con el domicilio del titular en el aviso legal).
  */
@@ -109,7 +111,7 @@ export const HOME_JSON_LD = {
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
     {
-      "@type": ["Organization", "LocalBusiness"],
+      "@type": ["Organization", "LocalBusiness", "EventVenue"],
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
       legalName: LEGAL_OWNER.name,
@@ -126,7 +128,34 @@ export const HOME_JSON_LD = {
         postalCode: "08193",
         addressCountry: "ES",
       },
-      sameAs: ["https://instagram.com/bellaterraconecta"],
+      hasMap: GOOGLE_REVIEWS.url,
+      maximumAttendeeCapacity: 70,
+      areaServed: ["Bellaterra", "Cerdanyola del Vallès", "Sant Cugat del Vallès", "Vallès Occidental", "Barcelona"],
+      amenityFeature: ["Salón con pantalla y wifi", "Cocina", "Terraza", "Jardín", "Piscina en temporada", "Barbacoa", "3 pistas de pickleball"].map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })),
+      sameAs: ["https://instagram.com/bellaterraconecta", GOOGLE_REVIEWS.url, "https://venuu.com/es/es/espacios/bellaterraconecta"],
     },
   ],
 };
+
+/** Datos estructurados de una página interior: migas y, en las comerciales, el servicio que se ofrece. */
+export function pageJsonLd({ path, name, service }: { path: string; name: string; service?: { type: string; description: string } }) {
+  const url = `${SITE_URL}${path}`;
+  const organization = { "@id": `${SITE_URL}/#organization` };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name, item: url },
+        ],
+      },
+      service
+        ? { "@type": "Service", "@id": `${url}#servicio`, url, name, serviceType: service.type, description: service.description, provider: organization, areaServed: "Barcelona" }
+        : { "@type": "AboutPage", "@id": url, url, name, inLanguage: "es-ES", about: organization },
+      // Entidad completa en cada página: los buscadores de IA suelen leer solo una.
+      HOME_JSON_LD["@graph"][1],
+    ],
+  };
+}

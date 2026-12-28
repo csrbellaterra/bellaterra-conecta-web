@@ -5,7 +5,7 @@
  * como dos empresas ni como una declaración oficial de la marca.
  */
 
-export type TestimonialPhoto = { url: string; srcSet: string; alt: string; width: number; height: number };
+export type TestimonialPhoto = { url: string; srcSet: string; alt: string; width: number; height: number; /** Encuadre (object-position) al recortar. */ position?: string };
 
 const photo = (base: string, alt: string, width: number, height: number): TestimonialPhoto => ({
   url: `${base}.jpg`,
@@ -16,7 +16,23 @@ const photo = (base: string, alt: string, width: number, height: number): Testim
 });
 
 export const LEVIS_PHOTO = photo("/images/testimonios/levis-equipo", "El equipo de Levi's con sus palas en una de las pistas de pickleball de la finca", 2000, 1500);
-export const ALEXANDRA_PERGOLA = photo("/images/testimonios/alexandra-pergola", "Pérgola junto a la piscina decorada con banderines y globos para una celebración", 1600, 1200);
+export const ALEXANDRA_PHOTO: TestimonialPhoto = {
+  ...photo("/images/testimonios/alexandra-celebracion", "Un niño con sombrero canta con micrófono junto a una invitada, al lado de la piscina, durante la celebración de Alexandra", 1320, 1798),
+  position: "50% 58%",
+};
+
+/** Reseña de Google de Alexandra (5 estrellas). Frases literales y sueltas: cada una lleva sus comillas. */
+export const ALEXANDRA_CASE = {
+  quote: ["La cantidad de recursos que ofrecen para una celebración de 60 personas es insuperable.", "Superó nuestras expectativas y estamos seguros de que volveremos."],
+  longQuote: [
+    "La cantidad de recursos que ofrecen para una celebración de 60 personas es insuperable.",
+    "Gran trato personal y profesional de sus propietarios, fueron muy facilitadores, súper amables y atentos.",
+    "Superó nuestras expectativas y estamos seguros de que volveremos.",
+  ],
+  author: "Alexandra M.",
+  role: "Celebración para 60 personas",
+  photo: ALEXANDRA_PHOTO,
+};
 
 export const LEVIS_CASE = {
   eyebrow: "Jornadas reales",
@@ -41,10 +57,10 @@ export const HOME_TESTIMONIALS = [
   },
   {
     experience: "Eventos y celebraciones",
-    quote: "El espacio es perfecto para que todos pudiéramos estar viéndonos.",
-    author: "Alexandra M.",
-    role: "Celebración para 60 personas",
+    quote: ALEXANDRA_CASE.quote,
+    author: ALEXANDRA_CASE.author,
+    role: ALEXANDRA_CASE.role,
     link: { label: "Ver la celebración", url: "/eventos#testimonios" },
-    photo: ALEXANDRA_PERGOLA,
+    photo: ALEXANDRA_PHOTO,
   },
 ];

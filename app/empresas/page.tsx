@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PAGE_SEO, pageMetadata } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { PAGE_SEO, pageJsonLd, pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { draftMode } from "next/headers";
 import { getDoor, getImpactSettings } from "@/lib/content";
@@ -17,5 +18,10 @@ export default async function EmpresasPage({ searchParams }: { searchParams: { p
   if (!door) notFound();
   // Solo en desarrollo; en producción ni se consulta la URL y la página sigue siendo estática.
   const localPrices = process.env.NODE_ENV === "development" && searchParams.precios === "1" ? await getLocalPricePreview(DOOR_ID) : undefined;
-  return <SalesPageTemplate door={door} page={COMMERCIAL_PAGES[DOOR_ID]} impact={impact} localPrices={localPrices} />;
+  return (
+    <>
+      <JsonLd data={pageJsonLd({ path: "/empresas", name: "Jornadas profesionales", service: { type: "Alquiler de finca para reuniones, formaciones y team building", description: PAGE_SEO[DOOR_ID].description } })} />
+      <SalesPageTemplate door={door} page={COMMERCIAL_PAGES[DOOR_ID]} impact={impact} localPrices={localPrices} />
+    </>
+  );
 }

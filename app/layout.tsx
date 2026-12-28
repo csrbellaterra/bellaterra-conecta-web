@@ -25,6 +25,11 @@ export const metadata: Metadata = {
   },
   description:
     "Finca en Bellaterra, Barcelona, para jornadas profesionales, eventos y celebraciones.",
+  // Verificación de Google Search Console y Bing Webmaster Tools (códigos públicos; vacíos = sin etiqueta).
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
   openGraph: {
     type: "website",
     locale: "es_ES",

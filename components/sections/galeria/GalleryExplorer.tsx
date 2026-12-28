@@ -18,6 +18,9 @@ const CATEGORY_LABELS: Record<GalleryCategory, string> = {
 
 const CATEGORY_ORDER: GalleryCategory[] = ["finca", "empresas", "eventos", "estancias", "comunidad", "pickleball"];
 
+/** Fotos visibles antes de pulsar «Ver las N fotos». */
+const INITIAL_COUNT = 20;
+
 type FilterValue = "todos" | GalleryCategory;
 
 /**
@@ -40,6 +43,7 @@ type FilterValue = "todos" | GalleryCategory;
 export default function GalleryExplorer({ items }: { items: GalleryItem[] }) {
   const [filter, setFilter] = useState<FilterValue>("todos");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   const availableCategories = useMemo(() => {
     const present = new Set(items.map((item) => item.category));
@@ -85,7 +89,7 @@ export default function GalleryExplorer({ items }: { items: GalleryItem[] }) {
           <p className="font-sans text-base text-muted">No hay fotografías todavía en esta categoría.</p>
         ) : (
           <div className="columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
-            {filteredItems.map((item, index) => {
+            {(expanded ? filteredItems : filteredItems.slice(0, INITIAL_COUNT)).map((item, index) => {
               const mediaField = mediaFieldFromV2(item.media);
               const width = item.media.image?.width;
               const height = item.media.image?.height;
@@ -100,12 +104,25 @@ export default function GalleryExplorer({ items }: { items: GalleryItem[] }) {
                   style={{ aspectRatio }}
                   aria-label={item.title ? `Ver ${item.title} en grande` : "Ver fotografía en grande"}
                 >
-                  <Media media={mediaField} alt={item.title ?? item.caption ?? ""} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" />
+                  {item.media.image?.url.startsWith("/images/galeria/") ? (
+                    // Miniatura ya preparada (-640): sin pasar por el optimizador.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.media.image.url.replace(".webp", "-640.webp")} alt={item.title ?? ""} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    <Media media={mediaField} alt={item.title ?? item.caption ?? ""} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" />
+                  )}
                 </button>
               );
             })}
           </div>
         )}
+        {!expanded && filteredItems.length > INITIAL_COUNT ? (
+          <div className="mt-8 flex justify-center">
+            <button type="button" onClick={() => setExpanded(true)} className="btn-secondary-light">
+              Ver las {filteredItems.length} fotos
+            </button>
+          </div>
+        ) : null}
       </Container>
 
       {lightboxIndex !== null ? (

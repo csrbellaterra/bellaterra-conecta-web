@@ -220,6 +220,8 @@ export const impactSettingsQuery = `
     impactUpdatedAt,
     impactMethodology,
     impactMethodologyUrl,
+    impactPeriod,
+    "certificates": certificates[defined(file.asset)]{ year, period, kg, date, "fileUrl": file.asset->url } | order(year desc),
     heroEyebrow,
     heroHeadline,
     heroBody,

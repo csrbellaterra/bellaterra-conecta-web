@@ -9,6 +9,7 @@ import IdeaCta from "@/components/sections/IdeaCta";
 import { V3_COVERS } from "@/lib/v3Cover";
 import HomeTwoPortals from "@/components/sections/home/HomeTwoPortals";
 import PlastyImpactBlock from "@/components/sections/PlastyImpactBlock";
+import JsonLd from "@/components/JsonLd";
 import { HOME_JSON_LD, PAGE_SEO, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata(PAGE_SEO.home);
@@ -29,7 +30,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_JSON_LD).replace(/</g, "\\u003c") }} />
+      <JsonLd data={HOME_JSON_LD} />
       <Header variant="transparent" />
       <main>
         <V3Cover {...V3_COVERS.inicio} ctaHref="/contacto" secondary={{ href: "/empresas", label: "Ver Jornadas" }} />

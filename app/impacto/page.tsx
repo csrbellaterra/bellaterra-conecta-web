@@ -3,7 +3,7 @@ import { PAGE_SEO, pageMetadata } from "@/lib/seo";
 import { draftMode } from "next/headers";
 import type { ImpactContributor } from "@/types/content";
 import { getImpactContributors, getImpactSettings } from "@/lib/content";
-import ImpactPageTemplate from "@/components/ImpactPageTemplate";
+import ImpactPageV4 from "@/components/sections/impacto/ImpactPageV4";
 
 export const metadata: Metadata = pageMetadata(PAGE_SEO.impacto);
 
@@ -19,7 +19,7 @@ export default async function ImpactoPage({ searchParams }: { searchParams?: { h
   const [impact, contributors] = await Promise.all([getImpactSettings(preview), getImpactContributors(preview)]);
   const designPreview = process.env.NODE_ENV === "development" && searchParams?.hall === "1" && contributors.length === 0;
   return (
-    <ImpactPageTemplate
+    <ImpactPageV4
       impact={impact}
       contributors={designPreview ? HALL_DESIGN_PREVIEW : contributors}
       hallPreviewLabel={designPreview ? "Vista local · diseño sin datos, no publicado" : undefined}

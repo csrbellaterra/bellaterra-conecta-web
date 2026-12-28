@@ -94,6 +94,7 @@ const CAPACITY_ITEMS = [
 ];
 const CAPACITY_NOTE = "Otros montajes se valoran en cada caso. El alquiler incluye hasta 60 sillas de distintos modelos y 6 mesas, 4 de ellas plegables. Para grupos de hasta 70 personas concretamos si el montaje necesita mobiliario adicional.";
 const PARKING = "Se aparca en la calle, en el entorno de la finca. Hay acceso hasta la casa, pero la finca aún no está totalmente adaptada: si alguna persona tiene movilidad reducida, contactad antes con nosotros para valorar el recorrido y los espacios.";
+const LOCATION = "En el Carrer Enric Losantos, 4, en Bellaterra (Cerdanyola del Vallès, 08193), a unos 20 minutos de Barcelona.";
 const RAIN = "Valoramos una alternativa según el número de personas y el formato: adaptar el montaje a los espacios interiores (comida sentada cómoda hasta 40 personas) o gestionar carpas con coste adicional y según disponibilidad. La alternativa y su coste se acuerdan antes de confirmar la reserva.";
 const CLEANUP = "Devolved el espacio tal como lo recibisteis, recogido y ordenado. Dejad la basura en bolsas y nosotros nos encargamos de retirarlas.";
 const BOOKING_FAQ = {
@@ -219,6 +220,11 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
         { q: "¿Cómo se calcula el precio?", a: "Depende de la modalidad, el día, la duración de 4 u 8 horas y los servicios que añadáis. La propuesta detalla el alquiler, los extras, la aportación PLASTY y el total con IVA." },
                 BOOKING_FAQ,
         CANCEL_FAQ,
+        { q: "¿Se puede hacer un team building en la finca?", a: "Sí. Podéis combinar la reunión con una comida y una actividad para el equipo. La más habitual es el pickleball: 3 pistas durante 2 horas, con pelotas incluidas y palas de alquiler aparte. Se contrata como servicio adicional." },
+        { q: "¿Cuántas personas caben en una reunión?", a: "En mesa conjunta, de 12 a 14 personas; con mesas en U, de 16 a 20; y en formato teatro, sin mesas, 45. En el exterior, hasta 70 personas según el formato." },
+        { q: "¿Dónde está la finca?", a: LOCATION },
+        { q: "¿Se puede aparcar?", a: PARKING },
+        { q: "¿Qué pasa si llueve?", a: RAIN },
         { q: "¿Podemos visitar la finca antes?", a: "Sí, y os lo recomendamos. En la visita veréis los espacios y podremos ajustar la propuesta. El día y la hora los acordamos con vosotros." },
       ],
     },
@@ -354,6 +360,12 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
       title: "Preguntas frecuentes",
       items: [
         { q: "¿Cuántas personas pueden venir?", a: "En los exteriores, hasta 70 personas según el formato. En el interior, 40 personas cómodas en comida sentada (5 mesas de 8). Con el número aproximado de invitados os diremos qué configuración encaja y qué alternativa cubierta sería viable." },
+        { q: "¿Podemos traer nuestra comida o un catering?", a: "Sí. Podéis traer vuestra comida y bebida, contratar un catering externo o dejar que coordinemos una propuesta con nuestros colaboradores, que se presupuesta aparte. La cocina está incluida." },
+        { q: "¿Se puede usar la piscina?", a: "Sí, en temporada. Confirmamos los usos disponibles para vuestra fecha al preparar la propuesta." },
+        { q: "¿Hasta qué hora puede haber música?", a: "El horario habitual es de 9:00 a 20:00 h. La música y los equipos de sonido terminan, como máximo, a las 19:30 h." },
+        { q: "¿Dónde está la finca?", a: LOCATION },
+        { q: "¿Se puede aparcar?", a: PARKING },
+        { q: "¿Qué pasa si llueve?", a: RAIN },
         { q: "¿Cuánto tiempo podemos reservar?", a: "Trabajamos con modalidades de 4 y 8 horas, con acceso 30 minutos antes para los preparativos básicos. Si necesitáis más tiempo para decorar o montar, se contrata antes y según disponibilidad." },
         { q: "¿Cómo se calcula el precio?", a: "Depende de la modalidad, el día, la duración y los servicios que queráis añadir. En la propuesta detallamos el alquiler, los extras, la aportación PLASTY y el total con IVA." },
                 BOOKING_FAQ,

@@ -12,7 +12,7 @@ import { mediaFieldFromV2 } from "@/lib/media";
  * (heroBody), porque el hero introduce qué es PLASTY antes de entrar
  * en cifras y puertas.
  */
-export default function ImpactHero({ impact }: { impact: ImpactSettings }) {
+export default function ImpactHero({ impact, ctaLabel = "Cómo funciona" }: { impact: ImpactSettings; ctaLabel?: string }) {
   if (!impact.heroMedia) {
     return (
       <section className="bg-ink py-24 sm:py-32">
@@ -56,7 +56,7 @@ export default function ImpactHero({ impact }: { impact: ImpactSettings }) {
         ) : null}
         <HeroReveal delay={0.3}>
           <a href="#como-funciona" className="btn-cta mt-3 w-fit">
-            Cómo funciona
+            {ctaLabel}
             <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" />
             </svg>

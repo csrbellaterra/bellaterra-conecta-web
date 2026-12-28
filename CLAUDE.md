@@ -70,6 +70,14 @@ Sustituye a la V2 en navegación y Home. Objetivo principal de la web: conseguir
 - En desarrollo, `/api/forms/submit` es un simulador: no escribe en Leads salvo `FORMS_REAL_SUBMIT=1`.
 - Lo que sigue sobre «Portadas comerciales» y CTA dobles queda sustituido cuando esta rama se publique.
 
+### Sobre nosotros, PLASTY y reseñas (27/12/2026, rama v3-portadas)
+
+- Menú: «Sobre nosotros» (`/sobre-nosotros`) sustituye a Galería y a Nuestra historia (`/galeria`, `/nuestra-historia` y `/la-finca` redirigen). Textos en `lib/aboutPage.ts`; la galería va al final, con las fotos de `lib/galleryPhotos.ts`.
+- `/impacto` usa `ImpactPageV4`. Las cifras salen de Sanity solo si están completas (kilos, contribuciones, periodo y fecha); si no, de `lib/impactPage.ts`. «Resultados y certificados» y el Hall of Fame no aparecen sin contenido real. No decir que los kilos ya están reciclados sin certificado.
+- La casa es de 1964 y los hermanos son Luis, Toni y Rosa Riba (confirmado el 27/12/2026).
+- SEO/AEO: títulos, descripciones y datos estructurados en `lib/seo.ts`. Sin marcado de valoraciones propias. Capacidades y horarios se repiten en `lib/aboutPage.ts` y `lib/commercialCopy.ts`: cambiarlos a la vez.
+- Inicio: franja con la nota de Google (`lib/googleReviews.ts`, actualizar a mano nota, número y fecha).
+
 ### Portadas comerciales (2/12/2026)
 
 `/empresas` y `/eventos` abren con una portada de una sola imagen, scroll natural y los dos CTA visibles en la primera pantalla: «Visitar la finca» (`/visitar?experiencia=<slug>`) y «Solicitar presupuesto orientativo» (`/solicitud/<slug>?ctaSource=presupuesto`). No volver a poner un recorrido obligatorio por scroll antes del contenido comercial.

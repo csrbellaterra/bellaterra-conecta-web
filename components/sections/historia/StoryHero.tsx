@@ -8,7 +8,7 @@ import { mediaFieldFromV2 } from "@/lib/media";
  * Hero de /nuestra-historia — deliberadamente distinto del hero de
  * puerta (DoorHero): sin CTA, sin descripción larga, mucho menos
  * texto. Eyebrow + titular + un detalle pequeño y discreto (ej.
- * "1967 — Bellaterra"). La foto es la protagonista.
+ * "1964 — Bellaterra"). La foto es la protagonista.
  */
 export default function StoryHero({ story }: { story: StoryPage }) {
   const media = mediaFieldFromV2(story.heroMedia);

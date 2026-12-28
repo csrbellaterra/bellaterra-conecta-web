@@ -13,7 +13,7 @@ import { defineField, defineType } from "sanity";
  * `identityItems` reutiliza el objeto `timelineItem` ya existente
  * (label/title/body/media) para los 5 verbos de "Qué somos"
  * (CELEBRAR/TRABAJAR/QUEDARSE/PARTICIPAR/JUGAR) y, opcionalmente, para
- * la timeline 1967/Hoy/Mañana (`timelineItems`, activable con
+ * la timeline 1964/Hoy/Mañana (`timelineItems`, activable con
  * `timelineEnabled` — la sección B7 del prompt es opcional: "si no
  * aporta valor, no implementarla", así que se deja como interruptor).
  */
@@ -53,8 +53,8 @@ export default defineType({
       name: "heroDetail",
       title: "Detalle del hero (ej. año)",
       type: "string",
-      description: 'Ej. "1967 — Bellaterra". Texto corto, discreto, sin sobrecargar el hero.',
-      initialValue: "1967 — Bellaterra",
+      description: 'Ej. "1964 — Bellaterra". Texto corto, discreto, sin sobrecargar el hero.',
+      initialValue: "1964 — Bellaterra",
       group: "hero",
     }),
 
@@ -65,7 +65,7 @@ export default defineType({
       type: "text",
       rows: 5,
       initialValue:
-        "Bellaterra Conecta nace en una finca familiar construida en 1967. Somos la primera generación que ha decidido abrirla a nuevas experiencias y darle un propósito adaptado al presente.",
+        "Bellaterra Conecta nace en una finca familiar construida en 1964. Somos la primera generación que ha decidido abrirla a nuevas experiencias y darle un propósito adaptado al presente.",
       group: "origin",
     }),
     defineField({ name: "originMedia", title: "Fotografía histórica/familiar/de la finca", type: "media", group: "origin" }),
@@ -117,7 +117,7 @@ export default defineType({
       name: "timelineEnabled",
       title: "Mostrar timeline (opcional)",
       type: "boolean",
-      description: "Pequeña timeline editorial (ej. 1967 / Hoy / Mañana). Actívala solo si aporta valor narrativo.",
+      description: "Pequeña timeline editorial (ej. 1964 / Hoy / Mañana). Actívala solo si aporta valor narrativo.",
       initialValue: false,
       group: "timeline",
     }),
