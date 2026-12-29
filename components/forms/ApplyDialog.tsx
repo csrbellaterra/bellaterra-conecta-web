@@ -3,13 +3,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import type { FormQuestion } from "@/types/content";
-import { buildCommercialForm, EXPERIENCE_LABELS, isCodeFormSlug, type CodeFormSlug } from "@/lib/forms/commercialForm";
+import DateCalendar from "@/components/forms/DateCalendar";
+import { buildCommercialForm, EXPERIENCE_LABELS, GROUP_TITLES, isCodeFormSlug, type CodeFormSlug } from "@/lib/forms/commercialForm";
 import { cn } from "@/lib/utils";
 
 /**
  * Formulario de solicitud en ventana (V4, aprobado el 20/12/2026).
  *
- * Una pregunta por pantalla, barra de progreso y un panel lateral con el
+ * Una pregunta por pantalla (los datos de contacto, agrupados, y los
+ * comentarios con la privacidad, para que el recorrido sea corto), barra de progreso y un panel lateral con el
  * resumen de la experiencia. Usa las mismas preguntas que el formulario
  * único (buildCommercialForm) y envía al mismo endpoint, así que Leads
  * recibe exactamente los mismos campos. En desarrollo el endpoint es el
@@ -23,7 +25,7 @@ import { cn } from "@/lib/utils";
  */
 
 type Answers = Record<string, string>;
-type Screen = { kind: "experience" } | { kind: "question"; question: FormQuestion } | { kind: "privacy" };
+type Screen = { kind: "experience" } | { kind: "question"; question: FormQuestion } | { kind: "group"; title: string; questions: FormQuestion[] } | { kind: "privacy"; message?: FormQuestion };
 
 const PANEL: Record<CodeFormSlug | "idea", { photo: string; alt: string; lines: string[] }> = {
   empresas: {
@@ -113,9 +115,14 @@ function ApplyDialog({ initialExperience, intent, onClose }: { initialExperience
       for (const question of form.questions) {
         // La intención llega del botón pulsado: no se vuelve a preguntar.
         if (question.id === "intencion" && intent) continue;
-        if (visible(question, answers)) list.push({ kind: "question", question });
+        if (!visible(question, answers)) continue;
+        const last = list[list.length - 1];
+        if (question.id === "mensaje" && form.slug !== "consulta") continue; // va en la última pantalla
+        if (question.group && last?.kind === "group" && last.title === GROUP_TITLES[question.group]) last.questions.push(question);
+        else if (question.group) list.push({ kind: "group", title: GROUP_TITLES[question.group], questions: [question] });
+        else list.push({ kind: "question", question });
       }
-      list.push({ kind: "privacy" });
+      list.push({ kind: "privacy", message: form.slug === "consulta" ? undefined : form.questions.find((q) => q.id === "mensaje") });
     }
     return list;
   }, [form, answers, initialExperience, intent]);
@@ -141,7 +148,7 @@ function ApplyDialog({ initialExperience, intent, onClose }: { initialExperience
 
   function validate(q: FormQuestion, value = answers[q.id] ?? "") {
     const v = value.trim();
-    if (q.required && !v) return q.type === "singleChoice" ? "Elige una opción." : "Este dato es necesario.";
+    if (q.required && !v) return q.type === "singleChoice" ? "Elige una opción." : q.type === "date" ? "Elige un día o «Todavía no lo sé»." : "Este dato es necesario.";
     if (v && q.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "Revisa el email.";
     if (v && q.type === "phone" && v.replace(/\D/g, "").length < 9) return "Revisa el teléfono.";
     return null;
@@ -151,6 +158,13 @@ function ApplyDialog({ initialExperience, intent, onClose }: { initialExperience
     if (screen?.kind === "question") {
       const problem = validate(screen.question);
       if (problem) return setError(problem);
+    }
+    if (screen?.kind === "group") {
+      const wrong = screen.questions.find((q) => validate(q));
+      if (wrong) {
+        document.getElementById(`apply-${wrong.id}`)?.focus();
+        return setError(`${wrong.label}: ${validate(wrong)!.toLowerCase()}`);
+      }
     }
     go(1);
   }
@@ -242,7 +256,7 @@ function ApplyDialog({ initialExperience, intent, onClose }: { initialExperience
               <div className="h-full rounded-full bg-olive transition-[width] duration-300" style={{ width: `${progress * 100}%` }} />
             </div>
 
-            <div className="mt-8 flex flex-col gap-6 sm:mt-12">
+            <div className={cn("flex flex-col", screen?.kind === "question" && screen.question.type === "date" && status !== "done" ? "mt-5 gap-4" : "mt-8 gap-6 sm:mt-12")}>
               {status === "done" ? (
                 <>
                   <h2 id="apply-q" className="font-serif text-[clamp(34px,5vw,48px)] font-black uppercase leading-[0.95]">
@@ -293,11 +307,55 @@ function ApplyDialog({ initialExperience, intent, onClose }: { initialExperience
                   onChoose={(v) => choose(screen.question, v)}
                   onEnter={next}
                 />
+              ) : screen?.kind === "group" ? (
+                <>
+                  <h2 id="apply-q" className="font-serif text-[clamp(32px,4.4vw,52px)] font-normal !normal-case leading-[1.02]">
+                    {screen.title}
+                  </h2>
+                  <div className="flex flex-col gap-4">
+                    {screen.questions.map((q, i) => (
+                      <label key={q.id} className="flex flex-col gap-1.5 font-sans text-[16px] font-bold text-ink">
+                        <span>
+                          {q.label}
+                          {q.required ? null : <span className="ml-2 text-sm font-medium text-muted">(opcional)</span>}
+                        </span>
+                        <TextInput
+                          question={q}
+                          value={answers[q.id] ?? ""}
+                          inputRef={i === 0 ? inputRef : undefined}
+                          onChange={(v) => {
+                            setAnswers((a) => ({ ...a, [q.id]: v }));
+                            setError(null);
+                          }}
+                          onEnter={next}
+                          className="h-[58px] font-normal"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </>
               ) : screen?.kind === "privacy" ? (
                 <>
                   <h2 id="apply-q" className="font-serif text-[clamp(32px,4.4vw,52px)] font-normal !normal-case leading-[1.02]">
                     Último paso.
                   </h2>
+                  {screen.message ? (
+                    <label className="flex flex-col gap-1.5 font-sans text-[16px] font-bold text-ink">
+                      <span>
+                        ¿Quieres contarnos algo más?<span className="ml-2 text-sm font-medium text-muted">(opcional)</span>
+                      </span>
+                      <textarea
+                        rows={3}
+                        value={answers.mensaje ?? ""}
+                        placeholder={screen.message.placeholder}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setAnswers((a) => ({ ...a, mensaje: v }));
+                        }}
+                        className={cn(FIELD, "py-3 text-[18px] font-normal")}
+                      />
+                    </label>
+                  ) : null}
                   <label className="flex max-w-lg items-start gap-3 font-sans text-[17px] leading-snug">
                     <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#5c6142]" />
                     <span>
@@ -331,7 +389,7 @@ function ApplyDialog({ initialExperience, intent, onClose }: { initialExperience
                     <button type="button" onClick={submit} disabled={status === "sending"} className="btn-cta-dark disabled:opacity-60">
                       {status === "sending" ? "Enviando…" : "Enviar solicitud"}
                     </button>
-                  ) : screen?.kind === "question" && screen.question.type !== "singleChoice" ? (
+                  ) : screen?.kind === "group" || (screen?.kind === "question" && (screen.question.type !== "singleChoice" || !!answers[screen.question.id])) ? (
                     <button type="button" onClick={next} className="btn-cta-dark">
                       Siguiente
                     </button>
@@ -351,6 +409,45 @@ function ApplyDialog({ initialExperience, intent, onClose }: { initialExperience
   );
 }
 
+const FIELD =
+  "w-full rounded-2xl border-2 border-ink bg-white px-6 font-sans text-[20px] text-ink outline-none placeholder:text-ink/40 focus:outline focus:outline-2 focus:outline-offset-[3px] focus:outline-ink";
+const AUTOCOMPLETE: Record<string, string> = { nombre: "name", empresa: "organization", localidad: "address-level2", email: "email", telefono: "tel" };
+
+function TextInput({
+  question: q,
+  value,
+  inputRef,
+  onChange,
+  onEnter,
+  className,
+}: {
+  question: FormQuestion;
+  value: string;
+  inputRef?: React.RefObject<HTMLInputElement>;
+  onChange: (v: string) => void;
+  onEnter: () => void;
+  className?: string;
+}) {
+  return (
+    <input
+      id={`apply-${q.id}`}
+      ref={inputRef}
+      type={q.type === "email" ? "email" : q.type === "phone" ? "tel" : "text"}
+      autoComplete={AUTOCOMPLETE[q.id] ?? "off"}
+      value={value}
+      placeholder={q.placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onEnter();
+        }
+      }}
+      className={cn(FIELD, "h-[68px]", className)}
+    />
+  );
+}
+
 function QuestionScreen({
   question: q,
   value,
@@ -366,8 +463,6 @@ function QuestionScreen({
   onChoose: (v: string) => void;
   onEnter: () => void;
 }) {
-  const field =
-    "w-full rounded-2xl border-2 border-ink bg-white px-6 font-sans text-[20px] text-ink outline-none placeholder:text-ink/40 focus:outline focus:outline-2 focus:outline-offset-[3px] focus:outline-ink";
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -395,26 +490,16 @@ function QuestionScreen({
           ))}
         </div>
       ) : q.type === "longText" ? (
-        <textarea ref={inputRef} rows={4} value={value} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} className={cn(field, "py-3")} />
+        <textarea ref={inputRef} rows={4} value={value} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} className={cn(FIELD, "py-3")} />
       ) : (
-        <div className="flex flex-col items-start gap-3">
-          <input
-            ref={inputRef}
-            type={q.type === "email" ? "email" : q.type === "phone" ? "tel" : "text"}
-            autoComplete={q.type === "email" ? "email" : q.type === "phone" ? "tel" : q.id === "nombre" ? "name" : q.id === "empresa" ? "organization" : "off"}
-            value={value}
-            placeholder={q.placeholder}
-            onChange={(e) => onChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                onEnter();
-              }
-            }}
-            className={cn(field, "h-[68px]")}
-          />
+        <div className={cn("flex flex-col items-start gap-3", q.type === "date" && "lg:flex-row lg:items-end")}>
+          {q.type === "date" ? (
+            <DateCalendar value={value === q.unknownLabel ? "" : value} onChange={onChange} labelledBy="apply-q" />
+          ) : (
+            <TextInput question={q} value={value} inputRef={inputRef} onChange={onChange} onEnter={onEnter} />
+          )}
           {q.unknownLabel ? (
-            <button type="button" onClick={() => onChoose(q.unknownLabel!)} className="min-h-[50px] rounded-full border-2 border-ink/15 bg-white px-6 font-sans text-[17px] font-semibold hover:border-ink">
+            <button type="button" onClick={() => onChoose(q.unknownLabel!)} className="min-h-[50px] shrink-0 whitespace-nowrap rounded-full border-2 border-ink/15 bg-white px-5 font-sans text-[17px] font-semibold hover:border-ink">
               {q.unknownLabel}
             </button>
           ) : null}

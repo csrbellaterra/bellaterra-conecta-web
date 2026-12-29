@@ -24,7 +24,7 @@ export default function HomeTwoPortals() {
           <p className="max-w-md font-sans text-base leading-relaxed text-muted sm:text-lg lg:pb-3">{HOME_V3_COPY.portalsIntroduction}</p>
         </AnimatedIn>
 
-        <ul className="group/portals flex flex-col gap-4 sm:gap-5 lg:h-[clamp(520px,78vh,760px)] lg:flex-row">
+        <ul className="group/portals flex flex-col gap-4 sm:gap-5 lg:h-[clamp(460px,64vh,620px)] lg:flex-row">
           {HOME_V3_PORTALS.map((portal, index) => (
             <li
               key={portal.id}
@@ -51,10 +51,9 @@ export default function HomeTwoPortals() {
                   {/* El degradado pertenece al bloque de texto: cubre siempre todo el texto (WCAG AA sobre la foto más clara)
                       y se desvanece en el margen superior, sea cual sea el alto del panel o el número de líneas. */}
                   <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 bg-[linear-gradient(to_top,rgba(20,19,15,0.88)_0%,rgba(20,19,15,0.62)_calc(100%-8rem),rgba(20,19,15,0.42)_calc(100%-5rem),rgba(20,19,15,0.15)_calc(100%-2rem),rgba(20,19,15,0)_100%)] p-6 pt-32 sm:p-8 sm:pt-32 lg:p-10 lg:pt-32 xl:p-12 xl:pt-32">
-                    <span className="w-fit rounded-full border border-white/45 bg-white/10 px-4 py-1.5 font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm sm:text-[14px]">{portal.title}</span>
-                    <h3 className="max-w-[17ch] font-serif text-[2.1rem] leading-[1.08] text-white sm:text-[2.6rem] lg:text-[clamp(2.2rem,3vw,3.1rem)]">
-                      {portal.statement}
-                    </h3>
+                    {/* Escritorio: el nombre de la experiencia es el titular del panel; móvil: etiqueta sobre la frase. */}
+                    <h3 className="w-fit rounded-full border border-white/45 bg-white/10 px-4 py-1.5 font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm sm:text-[14px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:font-serif lg:text-[clamp(2.6rem,4vw,4.1rem)] lg:!font-black lg:!leading-[0.95] lg:tracking-[0.005em] lg:backdrop-blur-none">{portal.title}</h3>
+                    <p className="max-w-[17ch] font-serif text-[2.1rem] leading-[1.05] text-white sm:text-[2.6rem] lg:min-h-[2.75em] lg:max-w-md lg:font-sans lg:text-[20px] lg:font-semibold lg:leading-snug">{portal.statement}</p>
                     <p className="max-w-sm font-sans text-[15px] leading-relaxed text-white/95">{portal.detail}</p>
                     <span className="btn-cta mt-2 w-fit gap-3 pr-2.5">
                       {portal.ctaLabel}

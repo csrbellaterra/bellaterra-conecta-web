@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
+import DateCalendar from "@/components/forms/DateCalendar";
 import { cn } from "@/lib/utils";
 import { trackFormEvent } from "@/lib/analytics";
 import { LEGAL_OWNER } from "@/lib/legal";
@@ -271,7 +272,7 @@ export default function FormRenderer({
         }
       }
 
-      if (q.type === "date" && typeof value === "string" && Number.isNaN(new Date(value).getTime())) {
+      if (q.type === "date" && typeof value === "string" && value !== q.unknownLabel && Number.isNaN(new Date(value).getTime())) {
         nextErrors[q.id] = "Introduce una fecha válida.";
       }
 
@@ -791,6 +792,26 @@ function QuestionField({
         );
 
       case "date":
+        // Formulario de solicitud: calendario propio y «Todavía no lo sé».
+        if (question.unknownLabel) {
+          const unknown = value === question.unknownLabel;
+          return (
+            <div className="flex flex-col items-start gap-3">
+              <DateCalendar value={unknown ? "" : ((value as string) ?? "")} onChange={onChange} />
+              <button
+                type="button"
+                aria-pressed={unknown}
+                onClick={() => onChange(unknown ? "" : question.unknownLabel)}
+                className={cn(
+                  "w-fit shrink-0 rounded-pill border px-5 py-2.5 text-sm transition-colors",
+                  unknown ? "border-ink bg-ink text-background" : "border-border text-text hover:border-ink"
+                )}
+              >
+                {question.unknownLabel}
+              </button>
+            </div>
+          );
+        }
         return (
           <input
             id={fieldId}

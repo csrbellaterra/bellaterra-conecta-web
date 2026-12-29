@@ -28,9 +28,8 @@ export default function PlastyImpactBlock({ impact, heading, body }: { impact: I
     <section aria-labelledby="plasty-title" className="bg-background py-12 sm:py-16">
       <div className="mx-auto w-full max-w-content px-5 sm:px-8 lg:px-12">
       <AnimatedIn className="grid w-full items-center gap-8 bg-olive-dark p-7 text-background sm:grid-cols-[auto_1fr] sm:gap-10 sm:p-10 lg:grid-cols-[auto_1fr_auto] lg:gap-14 lg:p-12">
-        <div className="flex w-fit items-center justify-center bg-background p-4 sm:p-5">
-          <Image src="/images/plasty/plasty-impact-fee.svg" alt="PLASTY Impact Fee" width={114} height={129} className="h-24 w-auto sm:h-28" />
-        </div>
+        {/* Versión sin fondo y con las letras claras, para el recuadro oscuro. */}
+        <Image src="/images/plasty/plasty-impact-fee-claro.svg" alt="PLASTY Impact Fee" width={114} height={129} className="h-32 w-auto sm:h-36" />
 
         <div className="flex flex-col gap-3">
           <span className="font-sans text-xs uppercase tracking-[0.3em] text-background/70">Impacto PLASTY</span>

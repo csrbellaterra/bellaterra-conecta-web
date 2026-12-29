@@ -188,7 +188,7 @@ function validateAnswersAgainstForm(
       }
     }
 
-    if (question.type === "date" && typeof value === "string" && Number.isNaN(new Date(value).getTime())) {
+    if (question.type === "date" && typeof value === "string" && value !== question.unknownLabel && Number.isNaN(new Date(value).getTime())) {
       errors.push(`"${question.label}" no es una fecha válida.`);
     }
 
@@ -383,6 +383,22 @@ function readableAnswer(questions: FormQuestion[], answers: z.infer<typeof answe
   return text || undefined;
 }
 
+/** «2027-05-15» → «sábado, 15 de mayo de 2027»; cualquier otro texto se deja igual. */
+function readableDate(value?: string): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  return new Intl.DateTimeFormat("es-ES", { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+}
+
+/**
+ * Localidad y canal de captación (29/12/2026). La hoja Leads aún no tiene
+ * columnas propias: se añaden a «Comentarios» para que se vean en la hoja y
+ * en el aviso por correo. También van en answersJson.
+ */
+function withOrigin(message?: string, town?: string, source?: string): string | undefined {
+  const lines = [message?.trim(), town && `Localidad: ${town}`, source && `Nos ha conocido por: ${source}`].filter(Boolean);
+  return lines.length ? lines.join("\n") : undefined;
+}
+
 function buildLead(
   questions: FormQuestion[],
   data: z.infer<typeof submitSchema>,
@@ -404,14 +420,14 @@ function buildLead(
     email: findAnswerByAliases(data.answers, FIELD_ALIASES.email),
     phone: findAnswerByAliases(data.answers, FIELD_ALIASES.phone),
     meetingType: pick("tipo_encuentro") ?? pick("motivo"),
-    approxDate: data.tracking.eventDate || findAnswerByAliases(data.answers, FIELD_ALIASES.eventDate),
+    approxDate: data.tracking.eventDate || readableDate(findAnswerByAliases(data.answers, FIELD_ALIASES.eventDate)),
     people: pick("num_personas") ?? findAnswerByAliases(data.answers, FIELD_ALIASES.peopleCount),
     duration: pick("duracion") ?? pick("horario_duracion"),
     modality: pick("preferencia"),
     budget: pick("presupuesto"),
     services: pick("servicios"),
     visitPreference: pick("fecha_visita"),
-    message: findAnswerByAliases(data.answers, FIELD_ALIASES.message),
+    message: withOrigin(findAnswerByAliases(data.answers, FIELD_ALIASES.message), pick("localidad"), pick("como_conocido")),
     answersJson: JSON.stringify(data.answers),
     pageSource: data.pageSource,
     sourceUrl: data.tracking.sourceUrl,

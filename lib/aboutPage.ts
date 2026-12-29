@@ -36,21 +36,6 @@ export const ABOUT_PAGE = {
     ],
     link: { label: "Ver el impacto PLASTY", url: "/impacto" },
   },
-  /** Datos ya publicados en /empresas y /eventos: si cambian allí, cambiar aquí. */
-  facts: {
-    eyebrow: "En pocas palabras",
-    title: ["Bellaterra Conecta,", "de un vistazo."],
-    intro:
-      "Bellaterra Conecta es una finca familiar privada en Bellaterra (Cerdanyola del Vallès), a unos 20 minutos de Barcelona. Se alquila para jornadas de empresa, reuniones, formaciones y celebraciones privadas.",
-    items: [
-      { label: "Dónde", value: "Carrer Enric Losantos, 4, 08193 Bellaterra, Barcelona" },
-      { label: "Para cuántos", value: "Hasta 70 personas en el exterior y 40 sentadas a comer en el salón" },
-      { label: "Para trabajar", value: "De 12 a 20 personas en mesa y 45 en formato teatro" },
-      { label: "Horario", value: "De 9:00 a 20:00 h, en modalidades de 4 u 8 horas" },
-      { label: "En la finca", value: "Salón, cocina, terraza, jardín, piscina en temporada, barbacoa y 3 pistas de pickleball" },
-      { label: "La comida", value: "Podéis traerla, contratar un catering o pedirnos que lo coordinemos" },
-    ],
-  },
   gallery: { eyebrow: "Galería", title: ["La finca,", "en imágenes."] },
   closing: { title: ["Venid a", "conocernos."], body: "Contadnos qué queréis organizar y os enseñamos la casa.", cta: "Cuéntanos tu idea" },
 } as const;

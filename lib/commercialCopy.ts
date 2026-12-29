@@ -6,7 +6,8 @@
  * lanzamiento de la administración de la finca (18/11/2026) y los dos
  * documentos confirmados por Toni (20/11/2026): condiciones comerciales e
  * información práctica (capacidades, equipamiento, catering, exteriores,
- * pickleball, lluvia, aparcamiento y recogida). Sin climatización (pendiente).
+ * pickleball, lluvia, aparcamiento y recogida). Climatización de la sala,
+ * piscina (exterior, sin climatizar), iniciación al pickleball y accesos: confirmados el 29/12/2026.
  *
  * Reglas: nada de aforos, tarifas, inclusiones, condiciones de pago o
  * cancelación, clientes ni testimonios sin confirmar. Las tarifas viven en
@@ -94,7 +95,7 @@ const CAPACITY_ITEMS = [
 ];
 const CAPACITY_NOTE = "Otros montajes se valoran en cada caso. El alquiler incluye hasta 60 sillas de distintos modelos y 6 mesas, 4 de ellas plegables. Para grupos de hasta 70 personas concretamos si el montaje necesita mobiliario adicional.";
 const PARKING = "Se aparca en la calle, en el entorno de la finca. Hay acceso hasta la casa, pero la finca aún no está totalmente adaptada: si alguna persona tiene movilidad reducida, contactad antes con nosotros para valorar el recorrido y los espacios.";
-const LOCATION = "En el Carrer Enric Losantos, 4, en Bellaterra (Cerdanyola del Vallès, 08193), a unos 20 minutos de Barcelona.";
+const LOCATION = "En el Carrer Enric Losantos, 4, en Bellaterra (Cerdanyola del Vallès, 08193), a unos 20 minutos en coche de Barcelona y a unos 10 de Sant Cugat. La estación de Ferrocarrils de Bellaterra queda a unos 15 minutos a pie.";
 const RAIN = "Valoramos una alternativa según el número de personas y el formato: adaptar el montaje a los espacios interiores (comida sentada cómoda hasta 40 personas) o gestionar carpas con coste adicional y según disponibilidad. La alternativa y su coste se acuerdan antes de confirmar la reserva.";
 const CLEANUP = "Devolved el espacio tal como lo recibisteis, recogido y ordenado. Dejad la basura en bolsas y nosotros nos encargamos de retirarlas.";
 const BOOKING_FAQ = {
@@ -166,7 +167,7 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
       items: [
         { title: "Sala de trabajo", body: "Doble altura y luz natural para trabajar o presentar. Con pantalla, conexión HDMI, wifi, cámara para videollamadas, micrófono, altavoz y pizarra con soporte para papelógrafo.", photo: P.sala },
         { title: "Terraza y zona chill-out", body: "Para las pausas, el café y las conversaciones que continúan fuera de la sala, con vistas al Vallès.", photo: P.terrazaPausa },
-        { title: "Jardín y exterior", body: "Según la propuesta, podéis ampliar la jornada con jardín, piscina en temporada y barbacoa.", photo: P.aireLibre },
+        { title: "Jardín y exterior", body: "Según la propuesta, podéis ampliar la jornada con jardín, piscina y barbacoa.", photo: P.aireLibre },
       ],
     },
     customization: {
@@ -220,8 +221,9 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
         { q: "¿Cómo se calcula el precio?", a: "Depende de la modalidad, el día, la duración de 4 u 8 horas y los servicios que añadáis. La propuesta detalla el alquiler, los extras, la aportación PLASTY y el total con IVA." },
                 BOOKING_FAQ,
         CANCEL_FAQ,
-        { q: "¿Se puede hacer un team building en la finca?", a: "Sí. Podéis combinar la reunión con una comida y una actividad para el equipo. La más habitual es el pickleball: 3 pistas durante 2 horas, con pelotas incluidas y palas de alquiler aparte. Se contrata como servicio adicional." },
+        { q: "¿Se puede hacer un team building en la finca?", a: "Sí. Podéis combinar la reunión con una comida y una actividad para el equipo. La más habitual es el pickleball: 3 pistas durante 2 horas, con iniciación si no habéis jugado nunca, pelotas incluidas y palas de alquiler aparte. Se contrata como servicio adicional." },
         { q: "¿Cuántas personas caben en una reunión?", a: "En mesa conjunta, de 12 a 14 personas; con mesas en U, de 16 a 20; y en formato teatro, sin mesas, 45. En el exterior, hasta 70 personas según el formato." },
+        { q: "¿La sala tiene calefacción y aire acondicionado?", a: "Sí, las dos cosas." },
         { q: "¿Dónde está la finca?", a: LOCATION },
         { q: "¿Se puede aparcar?", a: PARKING },
         { q: "¿Qué pasa si llueve?", a: RAIN },
@@ -287,7 +289,7 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
         { title: "Salón y cocina", body: "Para celebrar en el interior, con comida sentada cómoda hasta 40 personas en 5 mesas de 8. Cocina incluida, disponible para preparar vuestra comida o para uso del catering contratado.", photo: P.comedorMontado },
         { title: "Terraza y chill-out", body: "Para recibir a los invitados, compartir mesa al aire libre y alargar la sobremesa.", photo: P.terraza },
         { title: "Jardín y zona exterior", body: "Para el aperitivo, la ceremonia o los momentos que piden espacio y aire libre, hasta 70 personas según el formato.", photo: P.ceremonia },
-        { title: "Piscina y barbacoa", body: "Piscina en temporada y barbacoa con utensilios básicos; el grupo trae los alimentos y el combustible. Confirmamos los usos disponibles para vuestra fecha al preparar la propuesta.", photo: P.piscina },
+        { title: "Piscina y barbacoa", body: "Piscina exterior sin climatizar y barbacoa con utensilios básicos; el grupo trae los alimentos y el combustible. Confirmamos los usos disponibles para vuestra fecha al preparar la propuesta.", photo: P.piscina },
       ],
     },
     customization: {
@@ -310,7 +312,7 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
         { label: "Horario habitual", value: HOURS },
         { label: "Duración", value: DURATION },
         { label: "Comida y bebida", value: CATERING_NOTE },
-        { label: "Jardín, piscina y barbacoa", value: "Jardín y zonas exteriores, piscina en temporada y barbacoa con utensilios básicos. Confirmamos los usos disponibles para vuestra fecha en la propuesta." },
+        { label: "Jardín, piscina y barbacoa", value: "Jardín y zonas exteriores, piscina sin climatizar y barbacoa con utensilios básicos. Confirmamos los usos disponibles para vuestra fecha en la propuesta." },
         { label: "Uso de los espacios", value: "Privado para vuestro grupo, en los espacios contratados, respetando los horarios, las instalaciones y el entorno residencial." },
         { label: "Si llueve", value: RAIN },
         { label: "Aparcamiento y accesibilidad", value: PARKING },
@@ -361,7 +363,7 @@ export const COMMERCIAL_PAGES: Record<"empresas" | "eventos", CommercialPage> = 
       items: [
         { q: "¿Cuántas personas pueden venir?", a: "En los exteriores, hasta 70 personas según el formato. En el interior, 40 personas cómodas en comida sentada (5 mesas de 8). Con el número aproximado de invitados os diremos qué configuración encaja y qué alternativa cubierta sería viable." },
         { q: "¿Podemos traer nuestra comida o un catering?", a: "Sí. Podéis traer vuestra comida y bebida, contratar un catering externo o dejar que coordinemos una propuesta con nuestros colaboradores, que se presupuesta aparte. La cocina está incluida." },
-        { q: "¿Se puede usar la piscina?", a: "Sí, en temporada. Confirmamos los usos disponibles para vuestra fecha al preparar la propuesta." },
+        { q: "¿Se puede usar la piscina?", a: "Sí. La cuidamos todo el año, pero es exterior y no está climatizada, así que se disfruta sobre todo con buen tiempo. Es pequeña y la vigilancia corre a cargo de vuestro grupo: si vienen niños, tiene que haber siempre un adulto pendiente de ellos." },
         { q: "¿Hasta qué hora puede haber música?", a: "El horario habitual es de 9:00 a 20:00 h. La música y los equipos de sonido terminan, como máximo, a las 19:30 h." },
         { q: "¿Dónde está la finca?", a: LOCATION },
         { q: "¿Se puede aparcar?", a: PARKING },

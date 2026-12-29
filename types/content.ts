@@ -517,6 +517,8 @@ export type FormQuestion = {
   conditionalLogic?: FormQuestionConditionalLogic;
   /** Solo formularios del código (shortText): botón «Todavía no lo sé» que responde con este texto. */
   unknownLabel?: string;
+  /** Solo formularios del código: preguntas con el mismo grupo comparten pantalla en la ventana de solicitud. */
+  group?: string;
 };
 
 /** Título editable por número de paso (form.steps en Sanity), ej. {step:1, title:"Sobre ti"}. */

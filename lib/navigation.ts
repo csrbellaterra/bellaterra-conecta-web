@@ -13,6 +13,13 @@ export const COMMERCIAL_LINKS = [
   { label: "Eventos y celebraciones", url: "/eventos", formSlug: "eventos" },
 ] as const;
 
+/** Páginas de búsqueda (contenido en lib/landingPages.ts): en el pie y en su experiencia, no en el menú. */
+export const LANDING_LINKS = {
+  pickleball: { path: "/team-building-pickleball", name: "Team building con pickleball", experience: "empresas" },
+  cumpleanos: { path: "/cumpleanos-con-piscina", name: "Cumpleaños con piscina", experience: "eventos" },
+  santCugat: { path: "/reuniones-cerca-de-sant-cugat", name: "Reuniones cerca de Sant Cugat", experience: "empresas" },
+} as const;
+
 export const MAIN_NAV_LINKS = [
   ...COMMERCIAL_LINKS,
   { label: "Impacto PLASTY", url: "/impacto" },
@@ -33,8 +40,9 @@ export const VISIT_PATH = "/visitar";
  * experiencia comercial la deja preseleccionada en el formulario.
  */
 export function ideaHref(pathname: string | null): string {
-  const commercial = COMMERCIAL_LINKS.find((link) => pathname === link.url || pathname?.startsWith(`${link.url}/`));
-  return commercial ? `${CONTACT_PATH}?experiencia=${commercial.formSlug}` : CONTACT_PATH;
+  const slug =
+    COMMERCIAL_LINKS.find((link) => pathname === link.url || pathname?.startsWith(`${link.url}/`))?.formSlug ?? Object.values(LANDING_LINKS).find((page) => page.path === pathname)?.experience;
+  return slug ? `${CONTACT_PATH}?experiencia=${slug}` : CONTACT_PATH;
 }
 /** @deprecated Alias de ideaHref. */
 export const visitHref = ideaHref;
@@ -47,6 +55,7 @@ const FOOTER_LINKS = [
   { label: "Impacto PLASTY", url: "/impacto" },
   { label: "Sobre nosotros", url: "/sobre-nosotros" },
   { label: "Contacto", url: "/contacto" },
+  ...Object.values(LANDING_LINKS).map((page) => ({ label: page.name, url: page.path })),
 ];
 
 /**

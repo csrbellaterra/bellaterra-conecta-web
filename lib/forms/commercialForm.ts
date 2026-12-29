@@ -8,7 +8,7 @@ import type { FormDoc, FormQuestion } from "@/types/content";
  * servidor validen exactamente las mismas preguntas.
  *
  * Cualificación BANT simplificada: necesidad (tipo, servicios, comentarios),
- * plazo (fecha aproximada), presupuesto (opcional, con «Todavía no lo sé»).
+ * plazo (fecha), presupuesto (opcional, con «Todavía no lo sé»).
  * La autoridad de decisión se completa en la llamada comercial.
  */
 
@@ -56,11 +56,15 @@ const TYPES: Record<CommercialExperience, [string, string][]> = {
   ],
 };
 
-const contactQuestions = (step: number, withCompany: boolean): FormQuestion[] => [
-  q({ id: "nombre", type: "shortText", step, label: "Nombre y apellidos", required: true }),
-  ...(withCompany ? [q({ id: "empresa", type: "shortText", step, label: "Empresa", helpText: "Opcional." })] : []),
-  q({ id: "email", type: "email", step, width: "half", label: "Email", required: true }),
-  q({ id: "telefono", type: "phone", step, width: "half", label: "Teléfono", placeholder: "Para llamarte y avanzar", required: true }),
+/** Títulos de las pantallas que reúnen varios datos en la ventana de solicitud. */
+export const GROUP_TITLES: Record<string, string> = { persona: "¿Con quién hablamos?", contacto: "¿Cómo te localizamos?" };
+
+const contactQuestions = (step: number, { company = false, origin = false } = {}): FormQuestion[] => [
+  q({ id: "nombre", type: "shortText", step, group: "persona", label: "Nombre y apellidos", required: true }),
+  ...(company ? [q({ id: "empresa", type: "shortText", step, group: "persona", label: "Empresa", helpText: "Opcional." })] : []),
+  ...(origin ? [q({ id: "localidad", type: "shortText", step, group: "persona", label: "¿De dónde eres?", placeholder: "Ej.: Sabadell", helpText: "Opcional." })] : []),
+  q({ id: "email", type: "email", step, group: "contacto", width: "half", label: "Email", required: true }),
+  q({ id: "telefono", type: "phone", step, group: "contacto", width: "half", label: "Teléfono", placeholder: "Para llamarte y avanzar", required: true }),
 ];
 
 /**
@@ -90,7 +94,7 @@ export function buildCommercialForm(experience: CodeFormSlug): FormDoc {
           ]),
         }),
         q({ id: "mensaje", type: "longText", step: 1, label: "Tu consulta", required: true }),
-        ...contactQuestions(1, false),
+        ...contactQuestions(1),
       ],
       successTitle: "Gracias por escribirnos",
       successText: "Hemos recibido tu consulta y te responderemos lo antes posible.",
@@ -101,7 +105,7 @@ export function buildCommercialForm(experience: CodeFormSlug): FormDoc {
   const questions: FormQuestion[] = [
     // Paso 1 · La idea
     q({ id: "tipo_encuentro", type: "singleChoice", step: 1, label: isCompany ? "¿Qué tipo de jornada tenéis en mente?" : "¿Qué queréis celebrar?", required: true, options: opts(TYPES[experience]) }),
-    q({ id: "fecha", type: "shortText", step: 1, label: "Fecha aproximada", placeholder: "Ej.: un viernes de marzo", unknownLabel: "Todavía no lo sé", required: true }),
+    q({ id: "fecha", type: "date", step: 1, label: "Fecha", helpText: "Si dudas entre varias, elige la que mejor te vaya.", unknownLabel: "Todavía no lo sé", required: true }),
     q({
       id: "num_personas",
       type: "singleChoice",
@@ -113,7 +117,6 @@ export function buildCommercialForm(experience: CodeFormSlug): FormDoc {
         ["16_30", "16 – 30"],
         ["31_45", "31 – 45"],
         ["46_70", "46 – 70"],
-        ["mas_70", "Más de 70"],
         ["no_se", "Todavía no lo sé"],
       ]),
     }),
@@ -149,7 +152,23 @@ export function buildCommercialForm(experience: CodeFormSlug): FormDoc {
       conditionalLogic: onlyIfVisit,
     }),
     // Paso 2 · Contacto
-    ...contactQuestions(2, isCompany),
+    ...contactQuestions(2, { company: isCompany, origin: true }),
+    // Un toque y casi al final: no frena a quien ya ha dejado sus datos.
+    q({
+      id: "como_conocido",
+      type: "singleChoice",
+      step: 2,
+      label: "¿Dónde nos has conocido?",
+      options: opts([
+        ["google", "Google"],
+        ["ia", "ChatGPT u otra IA"],
+        ["instagram", "Instagram"],
+        ["recomendacion", "Me lo han recomendado"],
+        ["portal", "Venuu u otro portal"],
+        ["ya_he_venido", "Ya he estado en la finca"],
+        ["otro", "Otro"],
+      ]),
+    }),
     q({ id: "mensaje", type: "longText", step: 2, label: "Comentarios", placeholder: "Programa, accesibilidad, alergias, lo que quieras contarnos…" }),
   ];
 

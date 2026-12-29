@@ -88,23 +88,6 @@ export default function AboutPageTemplate() {
           </Container>
         </section>
 
-        <section className="bg-surface py-20 sm:py-28">
-          <Container className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-            <div className="flex flex-col gap-6">
-              <Title {...C.facts} />
-              <p className="max-w-xl font-sans text-[18px] leading-[1.6] text-ink/80">{C.facts.intro}</p>
-            </div>
-            <dl className="border-b border-ink/15">
-              {C.facts.items.map((item) => (
-                <div key={item.label} className="grid gap-1 border-t border-ink/15 py-4 font-sans text-[17px] sm:grid-cols-[150px_1fr] sm:gap-6">
-                  <dt className="font-bold text-ink">{item.label}</dt>
-                  <dd className="text-ink/80">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Container>
-        </section>
-
         <section id="galeria" className="scroll-mt-20 bg-background pt-20 sm:scroll-mt-24 sm:pt-28">
           <Container className="pb-10">
             <Title {...C.gallery} />

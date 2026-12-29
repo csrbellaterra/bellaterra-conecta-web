@@ -13,6 +13,7 @@ import Review from "@/components/ui/Review";
 import { withApprovedImages } from "@/lib/approvedMedia";
 import { V3_COVERS } from "@/lib/v3Cover";
 import { SALES_COPY } from "@/lib/salesCopy";
+import { LANDING_LIST } from "@/lib/landingPages";
 import type { CommercialPage } from "@/lib/commercialCopy";
 import { cn } from "@/lib/utils";
 
@@ -118,8 +119,8 @@ export default function SalesPageTemplate({
             <AnimatedIn className="flex flex-col gap-6 lg:col-span-6">
               <Heading eyebrow={S.creds.eyebrow} lines={S.creds.title} />
               <Lead>{page.value.paragraphs[1]}</Lead>
-              {/* Cinco puntos apilados en dos columnas iguales (3 + 2). */}
-              <ul className="grid gap-2.5 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-3">
+              {/* Cuatro puntos en dos columnas iguales (2 + 2). */}
+              <ul className="grid gap-2.5 sm:grid-cols-2">
                 {S.creds.badges.map((b) => (
                   <li key={b} className="flex items-center gap-3 rounded-2xl bg-[#c9cfa6] px-4 py-3 font-sans text-[15px] font-bold leading-snug text-ink">
                     <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] text-[#c9cfa6]">
@@ -285,6 +286,27 @@ export default function SalesPageTemplate({
                 </details>
               ))}
             </div>
+          </Container>
+        </Band>
+
+        {/* Páginas de detalle de esta experiencia (lib/landingPages.ts). */}
+        <Band tone="light" tight>
+          <Container>
+            <ul className="border-b border-ink/15">
+              {LANDING_LIST.filter((l) => l.experience === page.formSlug).map((l) => (
+                <li key={l.path} className="border-t border-ink/15">
+                  <Link href={l.path} className="group grid gap-2 py-7 lg:grid-cols-2 lg:items-center lg:gap-10">
+                    <span className="font-serif text-[clamp(30px,3.6vw,44px)] leading-tight text-ink">{l.name}</span>
+                    <span className="flex items-center justify-between gap-6 font-sans text-[17px] leading-relaxed text-ink/80">
+                      {l.teaser}
+                      <span aria-hidden className="text-2xl transition-transform group-hover:translate-x-1">
+                        →
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </Container>
         </Band>
 

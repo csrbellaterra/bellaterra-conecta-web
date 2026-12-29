@@ -143,7 +143,7 @@ export function v2Copy(value: string | null | undefined, fallback: string): stri
    ============================================ */
 
 export const HOME_V3_COPY = {
-  portalsHeading: "Dos maneras de vivir la finca",
+  portalsHeading: "Las mejores maneras de vivir la finca",
   portalsIntroduction: "Trabajar en equipo o celebrar con los tuyos: el mismo lugar, preparado para cada ocasión.",
   plastyHeading: "Cada encuentro deja huella, también fuera de la finca.",
   plastyBody:

@@ -8,7 +8,7 @@ export default function PrivacidadPage() {
   return (
     <LegalDocument
       title="Política de privacidad"
-      updated={LEGAL_OWNER.updated}
+      updated="29 de diciembre de 2026"
       sections={[
         {
           heading: "1. Responsable",
@@ -22,7 +22,7 @@ export default function PrivacidadPage() {
         {
           heading: "2. Datos que tratamos",
           body: [
-            "Cuando una persona completa nuestros formularios, podemos recoger nombre, empresa, dirección de correo electrónico, teléfono, tipo de encuentro, fecha aproximada, número de asistentes, presupuesto orientativo, servicios de interés, preferencias de visita y comentarios que facilite voluntariamente.",
+            "Cuando una persona completa nuestros formularios, podemos recoger nombre, empresa, dirección de correo electrónico, teléfono, localidad, tipo de encuentro, fecha, número de asistentes, presupuesto orientativo, servicios de interés, preferencias de visita, cómo nos ha conocido y comentarios que facilite voluntariamente.",
             "También podemos registrar información técnica necesaria para el funcionamiento y la seguridad del formulario, así como el origen de la solicitud y los parámetros de campaña cuando estén disponibles.",
           ],
         },

@@ -33,7 +33,7 @@ export default function ImpactPageV4({ impact, contributors, hallPreviewLabel }:
                 <Title eyebrow={C.how.eyebrow} lines={C.how.title} />
               </AnimatedIn>
               <AnimatedIn delay={0.1} className="flex items-center gap-7 lg:col-span-5">
-                <Image src="/images/plasty/plasty-impact-fee.svg" alt="PLASTY Impact Fee" width={114} height={129} className="h-24 w-auto shrink-0 sm:h-28" />
+                <Image src="/images/plasty/plasty-impact-fee-transparente.svg" alt="PLASTY Impact Fee" width={114} height={129} className="h-24 w-auto shrink-0 sm:h-28" />
                 <p className="font-sans text-[18px] leading-[1.55] text-ink/80">{C.how.body}</p>
               </AnimatedIn>
             </div>

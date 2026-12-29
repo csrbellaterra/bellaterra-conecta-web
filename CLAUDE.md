@@ -76,6 +76,10 @@ Sustituye a la V2 en navegación y Home. Objetivo principal de la web: conseguir
 - `/impacto` usa `ImpactPageV4`. Las cifras salen de Sanity solo si están completas (kilos, contribuciones, periodo y fecha); si no, de `lib/impactPage.ts`. «Resultados y certificados» y el Hall of Fame no aparecen sin contenido real. No decir que los kilos ya están reciclados sin certificado.
 - La casa es de 1964 y los hermanos son Luis, Toni y Rosa Riba (confirmado el 27/12/2026).
 - SEO/AEO: títulos, descripciones y datos estructurados en `lib/seo.ts`. Sin marcado de valoraciones propias. Capacidades y horarios se repiten en `lib/aboutPage.ts` y `lib/commercialCopy.ts`: cambiarlos a la vez.
+- Páginas de búsqueda (29/12/2026): `/team-building-pickleball`, `/cumpleanos-con-piscina` y `/reuniones-cerca-de-sant-cugat`. Textos en `lib/landingPages.ts`, plantilla `LandingPageTemplate`; se enlazan desde su experiencia y el pie, no en el menú. Lenguaje natural, sin expresiones que suenen a IA.
+- No decir que la casa es solo para el grupo (no siempre es así). Piscina: exterior y sin climatizar. Logo PLASTY sin fondo: `-claro.svg` sobre oscuro, `-transparente.svg` sobre claro.
+- Formulario (29/12/2026): fecha con calendario (`DateCalendar`, sin disponibilidad), localidad y canal de captación; estos dos llegan a Leads dentro de «Comentarios» hasta que la hoja tenga columnas propias.
+- Sin páginas ocultas para IA: incumplen las normas de Google. Las páginas de búsqueda son visibles y están enlazadas.
 - Inicio: franja con la nota de Google (`lib/googleReviews.ts`, actualizar a mano nota, número y fecha).
 
 ### Portadas comerciales (2/12/2026)

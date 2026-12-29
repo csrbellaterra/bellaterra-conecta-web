@@ -77,7 +77,6 @@ export const SALES_COPY: Record<"empresas" | "eventos", SalesCopy> = {
       eyebrow: "Quién os recibe",
       title: ["Una casa", "familiar."],
       badges: [
-        "La casa solo para vuestro equipo",
         "Sala con pantalla, wifi y videollamada",
         "Trabajo, comida y terraza en un mismo sitio",
         "Comida a vuestra manera: la traéis, catering o lo coordinamos",
@@ -139,7 +138,6 @@ export const SALES_COPY: Record<"empresas" | "eventos", SalesCopy> = {
       eyebrow: "Quién os recibe",
       title: ["Una casa", "familiar."],
       badges: [
-        "La casa solo para vosotros",
         "Jardín para 70, salón para 40",
         "Comida a vuestra manera: la traéis, catering o lo coordinamos",
         "Plan B si llueve",

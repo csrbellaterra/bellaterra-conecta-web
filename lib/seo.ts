@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LEGAL_OWNER } from "@/lib/legal";
 import { GOOGLE_REVIEWS } from "@/lib/googleReviews";
+import { LANDING_LINKS } from "@/lib/navigation";
 
 /**
  * SEO técnico mínimo de la V1 (02/12/2026). Títulos y descripciones de las
@@ -90,7 +91,7 @@ export function pageMetadata({ path, title, description, image = OG_IMAGES.finca
 }
 
 /** Páginas públicas que se envían a Google. Formularios, legales y páginas fuera de la navegación V3 no se incluyen. */
-export const SITEMAP_PATHS = ["/", "/empresas", "/eventos", "/impacto", "/sobre-nosotros", "/contacto"];
+export const SITEMAP_PATHS = ["/", "/empresas", "/eventos", "/impacto", "/sobre-nosotros", "/contacto", ...Object.values(LANDING_LINKS).map((page) => page.path)];
 
 /**
  * Datos estructurados de la Home. Solo información ya publicada y verificable:
@@ -131,7 +132,7 @@ export const HOME_JSON_LD = {
       hasMap: GOOGLE_REVIEWS.url,
       maximumAttendeeCapacity: 70,
       areaServed: ["Bellaterra", "Cerdanyola del Vallès", "Sant Cugat del Vallès", "Vallès Occidental", "Barcelona"],
-      amenityFeature: ["Salón con pantalla y wifi", "Cocina", "Terraza", "Jardín", "Piscina en temporada", "Barbacoa", "3 pistas de pickleball"].map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })),
+      amenityFeature: ["Salón con pantalla y wifi", "Cocina", "Terraza", "Jardín", "Piscina", "Barbacoa", "3 pistas de pickleball"].map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })),
       sameAs: ["https://instagram.com/bellaterraconecta", GOOGLE_REVIEWS.url, "https://venuu.com/es/es/espacios/bellaterraconecta"],
     },
   ],
